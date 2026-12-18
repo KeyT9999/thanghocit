@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+
+# Local raw skill drop folder (synced into public/downloads and public/videos)
+Skill/
+
+# Environment & logs
+.env
+.env.*
+*.log
+npm-debug.log*
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
