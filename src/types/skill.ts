@@ -1,6 +1,6 @@
 export type AgentId = 'antigravity' | 'claude-code' | 'cursor' | 'codex'
 
-export type CategoryId = 'all' | 'video' | 'design' | 'dev' | 'automation'
+export type CategoryId = 'all' | '3d-voxel' | '25d-diorama' | '2d-cartoon' | 'motion-promo'
 
 export interface SkillVideo {
   id: string

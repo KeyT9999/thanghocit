@@ -207,10 +207,7 @@ export function SkillCatalog({
     )
   }
 
-  const availableCategories = CATEGORY_OPTIONS.filter(
-    (cat) => cat.id === 'all' || skills.some((s) => s.category === cat.id) || selectedCategory === cat.id,
-  )
-  const showCategoryTabs = availableCategories.length > 2
+  const showCategoryTabs = totalCount > 2
 
   return (
     <section
@@ -230,7 +227,7 @@ export function SkillCatalog({
             Kho AI Skill
           </h2>
           <p className="text-scale-sm tabular-nums text-[var(--ink-muted)]">
-            {skills.length} skill sẵn sàng tải .zip
+            {skills.length} / {totalCount} skill sẵn sàng tải .zip
           </p>
         </div>
 
@@ -299,7 +296,7 @@ export function SkillCatalog({
               aria-label="Danh mục AI Skill"
               className="tablist-scroller flex items-center gap-6 overflow-x-auto"
             >
-              {availableCategories.map((cat, idx) => {
+              {CATEGORY_OPTIONS.map((cat, idx) => {
                 const selected = selectedCategory === cat.id
                 return (
                   <button
@@ -340,7 +337,11 @@ export function SkillCatalog({
             </button>
           </div>
         ) : (
-          <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2">
+          <div
+            className={`mt-10 grid grid-cols-1 gap-x-7 gap-y-12 md:grid-cols-2 ${
+              totalCount >= 3 ? 'lg:grid-cols-3' : ''
+            }`}
+          >
             {skills.map((skill, idx) => {
               const video = skill.videos[0]
               const isSaved = savedSlugs.has(skill.slug)
