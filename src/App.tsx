@@ -139,7 +139,7 @@ export default function App() {
 
       <main>
         <Hero />
-        {SKILLS.length > 1 && (
+        {SKILLS.length >= 4 && (
           <FeaturedSpotlight skill={featuredSkill} onOpenSkill={handleOpenSkill} />
         )}
         <SkillCatalog

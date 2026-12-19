@@ -68,6 +68,7 @@ function SkillWordmarkSvg({
         stroke={isSolid ? 'none' : '#EAE0CC'}
         strokeWidth={isSolid ? undefined : '1.65'}
         vectorEffect={isSolid ? undefined : 'non-scaling-stroke'}
+        className={isSolid ? undefined : 'hero-stroke-draw'}
       >
         THĂNG IT
       </text>
@@ -78,46 +79,119 @@ function SkillWordmarkSvg({
         strokeWidth={isSolid ? undefined : '1.65'}
         vectorEffect={isSolid ? undefined : 'non-scaling-stroke'}
         strokeLinejoin="miter"
+        className={isSolid ? undefined : 'hero-stroke-draw'}
       />
     </svg>
   )
 }
 
 export function Hero() {
+  const sectionRef = useRef<HTMLElement | null>(null)
   const [acuteAnchor, setAcuteAnchor] = useState({ x: 510, y: 92 })
+
+  // Smooth damped 2.5D pointer parallax between the wordmark plane and portrait plane (desktop pointer only)
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!window.matchMedia('(pointer: fine)').matches) return
+
+    let targetX = 0
+    let targetY = 0
+    let currentX = 0
+    let currentY = 0
+    let rafId = 0
+
+    const animate = () => {
+      currentX += (targetX - currentX) * 0.085
+      currentY += (targetY - currentY) * 0.085
+
+      // Wordmark moves subtly opposite to portrait to create genuine 2.5D depth separation
+      section.style.setProperty('--px-text-x', `${(currentX * -14).toFixed(2)}px`)
+      section.style.setProperty('--px-text-y', `${(currentY * -8).toFixed(2)}px`)
+      section.style.setProperty('--px-img-x', `${(currentX * 18).toFixed(2)}px`)
+      section.style.setProperty('--px-img-y', `${(currentY * 8).toFixed(2)}px`)
+
+      if (Math.abs(targetX - currentX) > 0.002 || Math.abs(targetY - currentY) > 0.002) {
+        rafId = window.requestAnimationFrame(animate)
+      } else {
+        rafId = 0
+      }
+    }
+
+    const startLoop = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(animate)
+    }
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = section.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) return
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2
+      targetX = Math.max(-1, Math.min(1, nx))
+      targetY = Math.max(-1, Math.min(1, ny))
+      startLoop()
+    }
+
+    const onPointerLeave = () => {
+      targetX = 0
+      targetY = 0
+      startLoop()
+    }
+
+    section.addEventListener('pointermove', onPointerMove, { passive: true })
+    section.addEventListener('pointerleave', onPointerLeave)
+
+    return () => {
+      section.removeEventListener('pointermove', onPointerMove)
+      section.removeEventListener('pointerleave', onPointerLeave)
+      if (rafId) window.cancelAnimationFrame(rafId)
+    }
+  }, [])
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       className="hero-stage hero-parallax-root relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden"
     >
       <h1 className="sr-only">THẮNG IT · Kho AI Skill thực chiến</h1>
+
+      {/* Ambient studio halo behind portrait on entrance */}
+      <div
+        aria-hidden="true"
+        className="hero-enter-glow pointer-events-none absolute left-1/2 top-[48%] z-0 h-[56svh] w-[56svh] max-h-[540px] max-w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(234,224,204,0.09)_0%,rgba(234,224,204,0)_68%)]"
+      />
 
       {/* Layer 1: Solid cream monumental THẮNG IT behind portrait */}
       <div
         className="hero-parallax-wordmark pointer-events-none absolute inset-x-0 top-[60%] sm:top-[49%] z-10 flex -translate-y-1/2 justify-center px-3 sm:px-8"
         aria-hidden="true"
       >
-        <div className="w-[95vw] max-w-[1320px]">
-          <SkillWordmarkSvg
-            variant="solid"
-            acuteAnchor={acuteAnchor}
-            onMeasureAnchor={setAcuteAnchor}
-          />
+        <div className="hero-depth-wordmark w-[95vw] max-w-[1320px]">
+          <div className="hero-enter-solid">
+            <SkillWordmarkSvg
+              variant="solid"
+              acuteAnchor={acuteAnchor}
+              onMeasureAnchor={setAcuteAnchor}
+            />
+          </div>
         </div>
       </div>
 
       {/* Layer 2: Center transparent studio cutout portrait anchored to bottom */}
       <div className="hero-parallax-portrait pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center">
-        <img
-          src="/images/thang-portrait.png"
-          alt="Chân dung ThangHocIT"
-          width={1281}
-          height={1404}
-          fetchPriority="high"
-          decoding="async"
-          className="h-[62svh] sm:h-[80svh] lg:h-[88svh] max-h-[840px] w-auto max-w-none sm:max-w-[94vw] object-contain object-bottom drop-shadow-[0_24px_48px_rgba(0,0,0,0.65)]"
-        />
+        <div className="hero-depth-portrait flex justify-center">
+          <img
+            src="/images/thang-portrait.png"
+            alt="Chân dung ThangHocIT"
+            width={1281}
+            height={1404}
+            fetchPriority="high"
+            decoding="async"
+            className="hero-enter-portrait h-[62svh] sm:h-[80svh] lg:h-[88svh] max-h-[840px] w-auto max-w-none sm:max-w-[94vw] object-contain object-bottom drop-shadow-[0_24px_48px_rgba(0,0,0,0.65)]"
+          />
+        </div>
       </div>
 
       {/* Layer 3: Identical hollow stroke THẮNG IT slicing cleanly across portrait */}
@@ -125,8 +199,10 @@ export function Hero() {
         className="hero-parallax-wordmark pointer-events-none absolute inset-x-0 top-[60%] sm:top-[49%] z-30 flex -translate-y-1/2 justify-center px-3 sm:px-8"
         aria-hidden="true"
       >
-        <div className="w-[95vw] max-w-[1320px]">
-          <SkillWordmarkSvg variant="outline" acuteAnchor={acuteAnchor} />
+        <div className="hero-depth-wordmark w-[95vw] max-w-[1320px]">
+          <div className="hero-enter-outline">
+            <SkillWordmarkSvg variant="outline" acuteAnchor={acuteAnchor} />
+          </div>
         </div>
       </div>
 
@@ -137,7 +213,7 @@ export function Hero() {
       />
 
       {/* Editorial 4-corner bottom horizon bar matching reference layout */}
-      <div className="relative z-40 mx-auto flex w-full max-w-[1400px] flex-wrap items-end justify-between gap-x-6 gap-y-2 px-5 pb-7 pt-4 sm:px-8 sm:pb-9 lg:px-12">
+      <div className="hero-enter-meta relative z-40 mx-auto flex w-full max-w-[1400px] flex-wrap items-end justify-between gap-x-6 gap-y-2 px-5 pb-7 pt-4 sm:px-8 sm:pb-9 lg:px-12">
         <p className="text-scale-sm font-medium text-[var(--ink-primary)]">
           Thắng Học IT
         </p>

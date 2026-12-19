@@ -94,4 +94,51 @@ export const SKILLS: Skill[] = [
     packageMeta: buildPackage('diorama-25d-story', 'v2.0'),
     updatedAt: '2026-12-18',
   },
+  {
+    id: 'bento-kinetic-promo',
+    slug: 'bento-kinetic-promo',
+    title: 'Bento Kinetic Promo',
+    tagline:
+      'Biến 1 câu giới thiệu thương hiệu hoặc sản phẩm thành video promo dọc 1080×1920 mượt 60fps phong cách Apple / Swiss Dot-Grid + Thẻ Bento bóng kính và Beat 120 BPM.',
+    description:
+      'Xưởng tự động dựng trọn gói video promo dọc 9:16 (60fps, 18 đến 26 giây) phong cách Apple / Swiss Dot-Grid kết hợp thẻ Bento tím mận bóng kính, chữ động Kinetic Typography, cây checklist 5 nhánh, hiệu ứng motion blur và giọng đọc tiếng Việt chuẩn -14 LUFS. Đóng gói độc lập 52 tệp gồm engine 60fps, 10 font Be Vietnam Pro ngoại tuyến, 23 UI SFX CC0, bộ tạo beat 120 BPM và công cụ tách nền studio.',
+    category: 'video',
+    categoryLabel: 'Video & Media',
+    tags: ['9:16', '60fps', 'Bento UI', 'Kinetic Type', 'Promo', 'Reels', 'TikTok'],
+    compatibleAgents: ['antigravity', 'claude-code', 'cursor', 'codex'],
+    requirements: [
+      'Python 3.10+ (tích hợp sẵn scripts/setup_env.ps1 cài đặt 1 lần)',
+      'FFmpeg, Playwright Chromium và edge-tts >= 7.4.2',
+      'Hỗ trợ đổi bảng màu thương hiệu, dùng beat riêng hoặc ảnh chân dung thật',
+    ],
+    costLabel: 'Miễn phí 100% Local (MIT / OFL / CC0)',
+    license: 'MIT / SIL OFL / CC0',
+    highlights: [
+      'Đóng gói trọn bộ 52 tệp độc lập gồm engine chuyển động 60fps spring/blur, 10 file font Be Vietnam Pro (300 đến 900 kèm Italic) và 23 hiệu ứng UI SFX chuẩn CC0.',
+      'Tích hợp sẵn bộ tổng hợp beat groove 120 BPM cùng trình dựng giọng đọc tiếng Việt tự động căn mốc từng từ và chuẩn hóa âm thanh -14.0 LUFS.',
+      'Kèm script prepare_cutout.py tách nền sạch viền lên màu B&W studio cho cảnh kẹp chữ, duyệt Proof Gate 12 khung hình và kiểm định 60fps tự động.',
+    ],
+    workflowSteps: [
+      'Chạy scripts/setup_env.ps1 một lần duy nhất trên máy mới để cài đủ thư viện.',
+      'Viết kịch bản 8 nhịp kèm cây checklist 5 nhánh và mốc hiệu ứng âm thanh UI.',
+      'Dựng âm thanh 120 BPM + giọng đọc tiếng Việt + 53 điểm SFX chuẩn -14.0 LUFS.',
+      'Tạo sân khấu 60fps với nền lưới chấm Swiss, thẻ Bento bóng kính và kiểm duyệt 12 khung hình Proof Gate.',
+      'Render video Master 1080×1920 @ 60fps BT.709, ảnh bìa Cover, tệp SRT, Metadata và vượt qua cổng QA tự động.',
+    ],
+    videos: [
+      {
+        id: 'lai-kep-master',
+        title: 'Output thực tế (1080×1920 · 60fps): 10 Triệu Thành Hơn 174 Triệu? Sức Mạnh Của Lãi Kép',
+        url: '/videos/lai_kep_master.mp4',
+        posterUrl: '/videos/lai_kep_master.webp',
+        aspectRatio: '9:16',
+        durationSec: 47.5,
+        inputSummary: '1 câu prompt giải thích sức mạnh lãi kép (10 triệu thành 174,5 triệu sau 30 năm ở mức 10%/năm)',
+        promptUsed:
+          'Dùng skill bento-kinetic-promo dựng video dọc 60fps giải thích Sức Mạnh Của Lãi Kép: từ 10 triệu đồng ban đầu tăng trưởng thành hơn 174,5 triệu sau 30 năm (giả định 10%/năm) với biểu đồ tăng trưởng, vòng lặp tái đầu tư, giọng đọc tiếng Việt và beat 120 BPM.',
+      },
+    ],
+    packageMeta: buildPackage('bento-kinetic-promo', 'v1.0'),
+    updatedAt: '2026-12-19',
+  },
 ]

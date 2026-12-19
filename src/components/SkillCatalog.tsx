@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowUpRight, Bookmark, Download, Search, X } from 'lucide-react'
 import type { AgentId, CategoryId, Skill } from '../types/skill'
 import { AGENT_META, CATEGORY_OPTIONS } from '../data/skills'
@@ -39,6 +39,32 @@ export function SkillCatalog({
   searchInputRef,
 }: SkillCatalogProps) {
   const [activePreviewId, setActivePreviewId] = useState<string | null>(null)
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const [sectionVisible, setSectionVisible] = useState(false)
+
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setSectionVisible(true)
+      return
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setSectionVisible(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setSectionVisible(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.08 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
     if (e.key === 'ArrowRight') {
@@ -68,12 +94,15 @@ export function SkillCatalog({
 
     return (
       <section
+        ref={sectionRef}
         id="skills"
         aria-labelledby="catalog-heading"
         className="scroll-mt-16 border-t border-[var(--line-subtle)]"
       >
         <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-          <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4">
+          <div
+            className={`reveal-item ${sectionVisible ? 'is-visible' : ''} mb-10 flex flex-wrap items-baseline justify-between gap-4`}
+          >
             <h2
               id="catalog-heading"
               className="text-scale-heading font-semibold text-[var(--ink-primary)]"
@@ -88,7 +117,10 @@ export function SkillCatalog({
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 items-start">
             {/* Full playable video output player with native sound & seek controls */}
-            <div className="lg:col-span-6">
+            <div
+              style={{ transitionDelay: '90ms' }}
+              className={`reveal-item ${sectionVisible ? 'is-visible' : ''} lg:col-span-6`}
+            >
               <VideoStage video={leadVideo} mode="detail" />
               <p className="mt-3 text-scale-sm text-[var(--ink-muted)]">
                 {leadVideo.title}
@@ -96,7 +128,10 @@ export function SkillCatalog({
             </div>
 
             {/* Skill specs, prompt, direct .zip download & full package inspector */}
-            <div className="lg:col-span-6 flex flex-col gap-6">
+            <div
+              style={{ transitionDelay: '180ms' }}
+              className={`reveal-item ${sectionVisible ? 'is-visible' : ''} lg:col-span-6 flex flex-col gap-6`}
+            >
               <div>
                 <h3 className="text-scale-heading font-semibold text-[var(--ink-primary)]">
                   {skill.title}
@@ -172,26 +207,34 @@ export function SkillCatalog({
     )
   }
 
+  const availableCategories = CATEGORY_OPTIONS.filter(
+    (cat) => cat.id === 'all' || skills.some((s) => s.category === cat.id) || selectedCategory === cat.id,
+  )
+  const showCategoryTabs = availableCategories.length > 2
+
   return (
     <section
+      ref={sectionRef}
       id="skills"
       aria-labelledby="catalog-heading"
       className="scroll-mt-16 border-t border-[var(--line-subtle)]"
     >
       <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <div
+          className={`reveal-item ${sectionVisible ? 'is-visible' : ''} flex flex-wrap items-baseline justify-between gap-4`}
+        >
           <h2
             id="catalog-heading"
             className="text-scale-heading font-semibold text-[var(--ink-primary)]"
           >
-            Kho Skill thực chiến
+            Kho AI Skill
           </h2>
           <p className="text-scale-sm tabular-nums text-[var(--ink-muted)]">
             {skills.length} skill sẵn sàng tải .zip
           </p>
         </div>
 
-        {/* Clean non-button filter bar: accessible tablist + search + native select */}
+        {/* Clean non-button filter bar: search + native select + dynamic category tabs */}
         <div className="mt-8 flex flex-col gap-5 border-b border-[var(--line-subtle)] pb-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="relative w-full md:max-w-md">
@@ -250,29 +293,31 @@ export function SkillCatalog({
             </div>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Danh mục AI Skill"
-            className="tablist-scroller flex items-center gap-6 overflow-x-auto"
-          >
-            {CATEGORY_OPTIONS.map((cat, idx) => {
-              const selected = selectedCategory === cat.id
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => onCategoryChange(cat.id)}
-                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  className="editorial-tab flex-none pb-2.5 text-scale-sm font-medium whitespace-nowrap cursor-pointer"
-                >
-                  {cat.label}
-                </button>
-              )
-            })}
-          </div>
+          {showCategoryTabs && (
+            <div
+              role="tablist"
+              aria-label="Danh mục AI Skill"
+              className="tablist-scroller flex items-center gap-6 overflow-x-auto"
+            >
+              {availableCategories.map((cat, idx) => {
+                const selected = selectedCategory === cat.id
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => onCategoryChange(cat.id)}
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                    className="editorial-tab flex-none pb-2.5 text-scale-sm font-medium whitespace-nowrap cursor-pointer"
+                  >
+                    {cat.label}
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         {/* Skill Showcase Grid */}
@@ -296,7 +341,7 @@ export function SkillCatalog({
           </div>
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2">
-            {skills.map((skill) => {
+            {skills.map((skill, idx) => {
               const video = skill.videos[0]
               const isSaved = savedSlugs.has(skill.slug)
               const agentsText = skill.compatibleAgents
@@ -306,7 +351,8 @@ export function SkillCatalog({
               return (
                 <article
                   key={skill.id}
-                  className="group flex flex-col justify-between border-b border-[var(--line-subtle)] pb-8"
+                  style={{ transitionDelay: `${Math.min(idx * 90, 270)}ms` }}
+                  className={`reveal-item ${sectionVisible ? 'is-visible' : ''} group flex flex-col justify-between border-b border-[var(--line-subtle)] pb-8`}
                 >
                   <div>
                     <div
@@ -329,7 +375,8 @@ export function SkillCatalog({
                         {skill.categoryLabel}
                       </p>
                       <p className="text-scale-sm tabular-nums text-[var(--ink-muted)]">
-                        {skill.packageMeta.version} · {formatBytes(skill.packageMeta.fileSizeBytes)}
+                        {skill.packageMeta.version} · {formatBytes(skill.packageMeta.fileSizeBytes)} ·{' '}
+                        {skill.packageMeta.fileCount} tệp
                       </p>
                     </div>
 
@@ -352,6 +399,15 @@ export function SkillCatalog({
                     <p className="text-scale-sm text-[var(--ink-muted)]">{agentsText}</p>
 
                     <div className="flex items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={() => onOpenSkill(skill)}
+                        className="inline-flex items-center gap-1 text-scale-sm text-[var(--ink-body)] transition-colors duration-150 hover:text-[var(--ink-primary)] cursor-pointer"
+                      >
+                        <span>Chi tiết</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </button>
+
                       <button
                         type="button"
                         onClick={() => onToggleSaveSlug(skill.slug)}

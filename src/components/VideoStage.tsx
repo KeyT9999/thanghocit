@@ -179,16 +179,14 @@ export function VideoStage({
             {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 translate-x-[0.5px]" />}
           </button>
 
-          {mode === 'featured' && (
-            <button
-              type="button"
-              onClick={handleToggleMute}
-              aria-label={isMuted ? 'Bật tiếng video' : 'Tắt tiếng video'}
-              className="inline-flex h-8 w-8 items-center justify-center bg-[#141414]/85 text-[var(--ink-primary)] border border-[var(--line-subtle)] transition-colors duration-150 hover:border-[var(--line-strong)] cursor-pointer"
-            >
-              {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleToggleMute}
+            aria-label={isMuted ? 'Bật tiếng video' : 'Tắt tiếng video'}
+            className="inline-flex h-8 w-8 items-center justify-center bg-[#141414]/85 text-[var(--ink-primary)] border border-[var(--line-subtle)] transition-colors duration-150 hover:border-[var(--line-strong)] cursor-pointer"
+          >
+            {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+          </button>
         </div>
 
         <span className="text-scale-sm tabular-nums text-[var(--ink-primary)]/90">
