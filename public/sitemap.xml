@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+  xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"
+>
+  <url>
+    <loc>https://thanghocit.id.vn/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/og-image.jpg</image:loc>
+      <image:title>THẮNG IT · Kho AI Skill làm video tự động miễn phí</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/diorama-25d-story/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/nguyen-ngoc-ky-master.webp</image:loc>
+      <image:title>Diorama 2.5D Story</image:title>
+      <image:caption>Biến 1 câu ý tưởng thành video hoạt hình dọc 1080×1920 (9:16, 30fps) phong cách 2.5D Low-Poly Diorama kèm nhân vật Chibi, giọng đọc tiếng Việt, nhạc piano CC0 và kiểm định tự động.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/nguyen-ngoc-ky-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Câu chuyện Thầy giáo Nguyễn Ngọc Ký</video:title>
+      <video:description>Biến 1 câu ý tưởng thành video hoạt hình dọc 1080×1920 (9:16, 30fps) phong cách 2.5D Low-Poly Diorama kèm nhân vật Chibi, giọng đọc tiếng Việt, nhạc piano CC0 và kiểm định tự động.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/nguyen-ngoc-ky-master.mp4</video:content_loc>
+      <video:duration>90</video:duration>
+      <video:publication_date>2026-12-18T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/bento-kinetic-promo/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/lai_kep_master.webp</image:loc>
+      <image:title>Bento Kinetic Promo</image:title>
+      <image:caption>Biến 1 câu giới thiệu thương hiệu hoặc sản phẩm thành video promo dọc 1080×1920 mượt 60fps phong cách Apple / Swiss Dot-Grid + Thẻ Bento bóng kính và Beat 120 BPM.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/lai_kep_master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 60fps): 10 Triệu Thành Hơn 174 Triệu? Sức Mạnh Của Lãi Kép</video:title>
+      <video:description>Biến 1 câu giới thiệu thương hiệu hoặc sản phẩm thành video promo dọc 1080×1920 mượt 60fps phong cách Apple / Swiss Dot-Grid + Thẻ Bento bóng kính và Beat 120 BPM.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/lai_kep_master.mp4</video:content_loc>
+      <video:duration>48</video:duration>
+      <video:publication_date>2026-12-19T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/voxel-blocky-tech-skit/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video3-voxel-blocky-tech-skit-master.webp</image:loc>
+      <image:title>Voxel Blocky Tech Skit</image:title>
+      <image:caption>Tiểu phẩm hài công nghệ 3D khối vuông kiểu Roblox trong phòng ngủ với biểu cảm khuôn mặt CanvasTexture, màn hình laptop động và phụ đề karaoke nền tối.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video3-voxel-blocky-tech-skit-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Vì sao gõ phím cơ 3 triệu vẫn tê cổ tay?</video:title>
+      <video:description>Tiểu phẩm hài công nghệ 3D khối vuông kiểu Roblox trong phòng ngủ với biểu cảm khuôn mặt CanvasTexture, màn hình laptop động và phụ đề karaoke nền tối.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video3-voxel-blocky-tech-skit-master.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/ink-cartoon-explainer/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video4-ink-cartoon-explainer-master.webp</image:loc>
+      <image:title>Ink Cartoon Explainer</image:title>
+      <image:caption>Hoạt hình 2D nét mực đen dày kiểu truyện tranh giải thích kiến thức đời sống cùng cậu bé tạp dề xanh, bot đồng cổ điển và bà cụ cầm kính lúp.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video4-ink-cartoon-explainer-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Vì sao tủ lạnh để sát tường ngốn gấp đôi điện?</video:title>
+      <video:description>Hoạt hình 2D nét mực đen dày kiểu truyện tranh giải thích kiến thức đời sống cùng cậu bé tạp dề xanh, bot đồng cổ điển và bà cụ cầm kính lúp.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video4-ink-cartoon-explainer-master.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/palace-satire-story/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video5-palace-satire-story-master.webp</image:loc>
+      <image:title>Palace Satire Story</image:title>
+      <image:caption>Kể chuyện châm biếm phong cách cung đình Việt Nam vector với cột son, ngai vàng, quan mũ cánh chuồn, lính gác giáp trụ và phụ đề karaoke viền vàng.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video5-palace-satire-story-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Triều đình xử án: Kẻ ăn trộm Wi-Fi lúc 10h đêm</video:title>
+      <video:description>Kể chuyện châm biếm phong cách cung đình Việt Nam vector với cột son, ngai vàng, quan mũ cánh chuồn, lính gác giáp trụ và phụ đề karaoke viền vàng.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video5-palace-satire-story-master.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/pcb-isometric-tech/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video6-pcb-isometric-tech-master.webp</image:loc>
+      <image:title>PCB Isometric Tech</image:title>
+      <image:caption>Video giải thích phần cứng 3D góc isometric trên bo mạch chủ xanh navy với đường mạch đồng vàng phát sáng, GPU/heatsink/RAM 3D và HUD thông số kính mờ.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video6-pcb-isometric-tech-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Vì sao laptop gaming tụt FPS đột ngột?</video:title>
+      <video:description>Video giải thích phần cứng 3D góc isometric trên bo mạch chủ xanh navy với đường mạch đồng vàng phát sáng, GPU/heatsink/RAM 3D và HUD thông số kính mờ.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video6-pcb-isometric-tech-master.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/ukiyoe-scroll-explainer/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video7-ukiyoe-scroll-explainer-master.webp</image:loc>
+      <image:title>Ukiyo-e Scroll Explainer</image:title>
+      <image:caption>Giải thích lịch sử và khoa học phong cách tranh khắc gỗ Đông Á Ukiyo-e cuộn parallax với mặt trời đỏ thắm, mây viền vàng, học sĩ mở cuộn giấy dó và nhạc ngũ cung.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video7-ukiyoe-scroll-explainer-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Bí ẩn gỗ lim ngâm bùn 300 năm hóa đá</video:title>
+      <video:description>Giải thích lịch sử và khoa học phong cách tranh khắc gỗ Đông Á Ukiyo-e cuộn parallax với mặt trời đỏ thắm, mây viền vàng, học sĩ mở cuộn giấy dó và nhạc ngũ cung.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video7-ukiyoe-scroll-explainer-master.mp4</video:content_loc>
+      <video:duration>27</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/lowpoly-neon-workshop/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video8-lowpoly-neon-workshop-master.webp</image:loc>
+      <image:title>Low-Poly Neon Workshop</image:title>
+      <image:caption>Xưởng sáng tạo 3D low-poly tường gạch đỏ ánh neon cyan/magenta với nhân vật lập trình viên, màn hình code chạy sống, quả cầu phát sáng và cảnh cưỡi Vespa đêm.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video8-lowpoly-neon-workshop-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Dựng 3D web bằng code nhẹ gấp 100 lần video</video:title>
+      <video:description>Xưởng sáng tạo 3D low-poly tường gạch đỏ ánh neon cyan/magenta với nhân vật lập trình viên, màn hình code chạy sống, quả cầu phát sáng và cảnh cưỡi Vespa đêm.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video8-lowpoly-neon-workshop-master.mp4</video:content_loc>
+      <video:duration>29</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/attic-diorama-cutout/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video9-attic-diorama-cutout-master.webp</image:loc>
+      <image:title>Attic Diorama Cutout</image:title>
+      <image:caption>Kể chuyện ấm cúng trong căn phòng gác mái gỗ 2.5D với nhân vật cắt giấy viền dày, tia sáng đèn bàn volumetric, hạt bụi bay và màn hình phân tích.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video9-attic-diorama-cutout-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Căn phòng gác mái 3m² dựng bằng 1 file code</video:title>
+      <video:description>Kể chuyện ấm cúng trong căn phòng gác mái gỗ 2.5D với nhân vật cắt giấy viền dày, tia sáng đèn bàn volumetric, hạt bụi bay và màn hình phân tích.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video9-attic-diorama-cutout-master.mp4</video:content_loc>
+      <video:duration>28</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/minecraft-dialogue-skit/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video10-minecraft-dialogue-skit-master.webp</image:loc>
+      <image:title>Minecraft Dialogue Skit</image:title>
+      <image:caption>Tiểu phẩm đối thoại 3D khối pixel kiểu Minecraft giữa 2 nhân vật với bong bóng thoại avatar động phía trên, biển gỗ và rương đạo cụ ở giữa.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video10-minecraft-dialogue-skit-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Hai dev cãi nhau: Web đẹp mà vẫn 0 đơn</video:title>
+      <video:description>Tiểu phẩm đối thoại 3D khối pixel kiểu Minecraft giữa 2 nhân vật với bong bóng thoại avatar động phía trên, biển gỗ và rương đạo cụ ở giữa.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video10-minecraft-dialogue-skit-master.mp4</video:content_loc>
+      <video:duration>24</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/paper-cutout-stack/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video11-paper-cutout-stack-master.webp</image:loc>
+      <image:title>Paper Cutout Stack</image:title>
+      <image:caption>Giải thích quy trình nhiều tầng phong cách cắt giấy thủ công South-Park với tường chấm bi, sàn bìa sóng, đèn thả ánh đỏ và tiêu đề băng keo vàng.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video11-paper-cutout-stack-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): 4 tầng pha cà phê từ 5 phút xuống 40 giây</video:title>
+      <video:description>Giải thích quy trình nhiều tầng phong cách cắt giấy thủ công South-Park với tường chấm bi, sàn bìa sóng, đèn thả ánh đỏ và tiêu đề băng keo vàng.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video11-paper-cutout-stack-master.mp4</video:content_loc>
+      <video:duration>26</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/sketchnote-notebook-guide/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video12-sketchnote-notebook-guide-master.webp</image:loc>
+      <image:title>Sketchnote Notebook Guide</image:title>
+      <image:caption>Sổ tay ghi chép vẽ tay bằng Rough.js rung nét 6fps, tiêu đề băng dính vàng, vòng tròn bút cam, dấu mộc cao su và nhân vật que trên nền bàn học ấm áp.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video12-sketchnote-notebook-guide-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Quy tắc 3-3-3 ghi chép chống quên mọi cuộc họp</video:title>
+      <video:description>Sổ tay ghi chép vẽ tay bằng Rough.js rung nét 6fps, tiêu đề băng dính vàng, vòng tròn bút cam, dấu mộc cao su và nhân vật que trên nền bàn học ấm áp.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video12-sketchnote-notebook-guide-master.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/mascot-cat-tutorial/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video13-mascot-cat-tutorial-master.webp</image:loc>
+      <image:title>Mascot Cat Tutorial</image:title>
+      <image:caption>Mèo cam đeo kính tròn hướng dẫn thủ thuật qua 4 bối cảnh Three.js ấm cúng, kết hợp minh họa giao diện laptop, khung chọn vùng và nhạc ukulele tươi vui.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video13-mascot-cat-tutorial-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Mèo mập chỉ mẹo cứu ảnh thẻ 3 chạm</video:title>
+      <video:description>Mèo cam đeo kính tròn hướng dẫn thủ thuật qua 4 bối cảnh Three.js ấm cúng, kết hợp minh họa giao diện laptop, khung chọn vùng và nhạc ukulele tươi vui.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video13-mascot-cat-tutorial-master.mp4</video:content_loc>
+      <video:duration>28</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/chibi-clay-3d-story/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video14-chibi-clay-3d-story-master.webp</image:loc>
+      <image:title>Chibi Clay 3D Story</image:title>
+      <image:caption>Kể chuyện 3D đất sét mờ &amp; đồ chơi vinyl cực nét bằng Three.js với nhân vật chibi tóc xoăn, chú Bot Cam 4 chân bóng loáng và terminal macOS nổi trên cùng.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video14-chibi-clay-3d-story-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Ngày 1 kiệt sức quay ví da vs Ngày 30 có Bot Cam</video:title>
+      <video:description>Kể chuyện 3D đất sét mờ &amp; đồ chơi vinyl cực nét bằng Three.js với nhân vật chibi tóc xoăn, chú Bot Cam 4 chân bóng loáng và terminal macOS nổi trên cùng.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video14-chibi-clay-3d-story-master.mp4</video:content_loc>
+      <video:duration>24</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/stickman-diorama-story/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/Video15-stickman-diorama-story-master.webp</image:loc>
+      <image:title>Stickman Diorama Story</image:title>
+      <image:caption>Kể chuyện kịch tính phong cách noir sang sáng trên sân khấu Three.js 2.5D với người que đeo kính, bóng đổ chia đôi 50/50, thẻ tài liệu phát sáng và nhạc jazz trinh thám.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/Video15-stickman-diorama-story-master.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1080×1920 · 30fps): Bi kịch nhóm chat 11h đêm: Gửi nhầm file mật</video:title>
+      <video:description>Kể chuyện kịch tính phong cách noir sang sáng trên sân khấu Three.js 2.5D với người que đeo kính, bóng đổ chia đôi 50/50, thẻ tài liệu phát sáng và nhạc jazz trinh thám.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/Video15-stickman-diorama-story-master.mp4</video:content_loc>
+      <video:duration>25</video:duration>
+      <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+</urlset>

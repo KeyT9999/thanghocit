@@ -94,6 +94,8 @@ export function VideoStage({
               ref={videoRef}
               src={video.url}
               poster={video.posterUrl}
+              title={video.title}
+              aria-label={video.title}
               controls
               playsInline
               loop
@@ -106,6 +108,8 @@ export function VideoStage({
             ref={videoRef}
             src={video.url}
             poster={video.posterUrl}
+            title={video.title}
+            aria-label={video.title}
             controls
             playsInline
             loop

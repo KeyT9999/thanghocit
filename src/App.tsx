@@ -30,6 +30,21 @@ export default function App() {
   const [activeSkill, setActiveSkill] = useState<Skill | null>(null)
   const searchInputRef = useRef<HTMLInputElement | null>(null)
 
+  const DEFAULT_TITLE = `THẮNG IT · Kho ${SKILLS.length} AI Skill làm video tự động miễn phí`
+  const DEFAULT_DESC =
+    `Kho ${SKILLS.length} AI Skill đóng gói sẵn dạng ZIP miễn phí cho Antigravity, Claude Code, Cursor và Codex. Xem video kết quả 9:16 thực tế và kiểm tra SKILL.md trước khi tải.`
+
+  // Sync page title & description dynamically when viewing a skill dialog
+  useEffect(() => {
+    document.title = activeSkill
+      ? `${activeSkill.title} — AI Skill miễn phí | THẮNG IT`
+      : DEFAULT_TITLE
+    const metaDesc = document.querySelector('meta[name="description"]')
+    if (metaDesc) {
+      metaDesc.setAttribute('content', activeSkill ? activeSkill.tagline : DEFAULT_DESC)
+    }
+  }, [activeSkill, DEFAULT_TITLE, DEFAULT_DESC])
+
   // Persist bookmarks to localStorage
   useEffect(() => {
     try {

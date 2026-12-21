@@ -155,7 +155,9 @@ export function Hero() {
       id="top"
       className="hero-stage hero-parallax-root relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden"
     >
-      <h1 className="sr-only">THẮNG IT · Kho AI Skill thực chiến</h1>
+      <h1 className="sr-only">
+        THẮNG IT · Kho AI Skill làm video tự động miễn phí cho Antigravity, Claude Code, Cursor và Codex
+      </h1>
 
       {/* Ambient studio halo behind portrait on entrance */}
       <div

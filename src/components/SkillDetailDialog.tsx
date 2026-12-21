@@ -386,7 +386,7 @@ export function SkillDetailDialog({
                       onClick={() =>
                         copyText(
                           'share',
-                          `${window.location.origin}${window.location.pathname}#skill=${skill.slug}`,
+                          `${window.location.origin}/skills/${skill.slug}/`,
                         )
                       }
                       className="inline-flex items-center gap-2 text-scale-sm text-[var(--ink-body)] transition-colors duration-150 hover:text-[var(--ink-primary)] cursor-pointer"

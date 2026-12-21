@@ -382,13 +382,18 @@ export function SkillCatalog({
                     </div>
 
                     <h3 className="mt-2 text-scale-body font-semibold text-[var(--ink-primary)]">
-                      <button
-                        type="button"
-                        onClick={() => onOpenSkill(skill)}
-                        className="text-left transition-opacity duration-150 hover:opacity-80 cursor-pointer"
+                      <a
+                        href={`/skills/${skill.slug}/`}
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                            e.preventDefault()
+                            onOpenSkill(skill)
+                          }
+                        }}
+                        className="text-left transition-opacity duration-150 hover:opacity-80"
                       >
                         {skill.title}
-                      </button>
+                      </a>
                     </h3>
 
                     <p className="mt-2 text-scale-body text-[var(--ink-body)] max-w-[60ch]">
@@ -400,14 +405,19 @@ export function SkillCatalog({
                     <p className="text-scale-sm text-[var(--ink-muted)]">{agentsText}</p>
 
                     <div className="flex items-center gap-4">
-                      <button
-                        type="button"
-                        onClick={() => onOpenSkill(skill)}
-                        className="inline-flex items-center gap-1 text-scale-sm text-[var(--ink-body)] transition-colors duration-150 hover:text-[var(--ink-primary)] cursor-pointer"
+                      <a
+                        href={`/skills/${skill.slug}/`}
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                            e.preventDefault()
+                            onOpenSkill(skill)
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 text-scale-sm text-[var(--ink-body)] transition-colors duration-150 hover:text-[var(--ink-primary)]"
                       >
                         <span>Chi tiết</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
-                      </button>
+                      </a>
 
                       <button
                         type="button"
