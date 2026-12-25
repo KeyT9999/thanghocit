@@ -11,6 +11,7 @@ const PUBLIC_DIR = path.join(ROOT, 'public')
 const SITE_URL = 'https://thanghocit.id.vn'
 const SITE_NAME = 'THẮNG IT · ThangHocIT'
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`
+const PORTFOLIO_OG_IMAGE = `${SITE_URL}/og/portfolio.jpg`
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -49,10 +50,10 @@ function formatDateVi(isoDate) {
   return y && m && d ? `${d}/${m}/${y}` : isoDate
 }
 
-async function loadSkillsData() {
-  const tmpOut = path.join(os.tmpdir(), `thanghocit-skills-${Date.now()}.mjs`)
+async function bundleModule(entryRelPath, tag) {
+  const tmpOut = path.join(os.tmpdir(), `thanghocit-${tag}-${Date.now()}.mjs`)
   await esbuild({
-    entryPoints: [path.join(ROOT, 'src', 'data', 'skills.ts')],
+    entryPoints: [path.join(ROOT, entryRelPath)],
     bundle: true,
     format: 'esm',
     platform: 'node',
@@ -60,14 +61,36 @@ async function loadSkillsData() {
     logLevel: 'silent',
   })
   try {
-    const mod = await import(`${pathToFileURL(tmpOut).href}?t=${Date.now()}`)
-    return { SKILLS: mod.SKILLS, AGENT_META: mod.AGENT_META }
+    return await import(`${pathToFileURL(tmpOut).href}?t=${Date.now()}`)
   } finally {
     fs.rmSync(tmpOut, { force: true })
   }
 }
 
-function buildHomeJsonLd(SKILLS, AGENT_META) {
+function buildPersonSchema(PROFILE, EDUCATION, AWARDS) {
+  return {
+    '@type': 'Person',
+    '@id': `${SITE_URL}/#person`,
+    name: PROFILE.name,
+    alternateName: ['THẮNG IT', 'Thắng Học IT', 'ThangHocIT', PROFILE.handle],
+    jobTitle: PROFILE.role,
+    url: `${SITE_URL}/portfolio/`,
+    image: `${SITE_URL}/images/thang-portrait.png`,
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: EDUCATION.institution,
+    },
+    award: AWARDS.map((a) => a.title),
+    knowsAbout: PROFILE.focusAreas,
+    sameAs: [
+      PROFILE.githubUrl,
+      PROFILE.tiktokUrl,
+      'https://github.com/KeyT9999/thanghocit',
+    ],
+  }
+}
+
+function buildHomeJsonLd(SKILLS, AGENT_META, portfolio) {
   const itemListElements = SKILLS.map((skill, idx) => {
     const video = skill.videos[0]
     const skillPageUrl = `${SITE_URL}/skills/${skill.slug}/`
@@ -115,18 +138,11 @@ function buildHomeJsonLd(SKILLS, AGENT_META) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'Person',
-        '@id': `${SITE_URL}/#person`,
-        name: 'Thắng Học IT',
-        alternateName: ['THẮNG IT', 'ThangHocIT'],
-        url: `${SITE_URL}/`,
-        image: `${SITE_URL}/images/thang-portrait.png`,
-        sameAs: [
-          'https://www.tiktok.com/@thang.hocit',
-          'https://github.com/KeyT9999/thanghocit',
-        ],
-      },
+      buildPersonSchema(
+        portfolio.PORTFOLIO_PROFILE,
+        portfolio.PORTFOLIO_EDUCATION,
+        portfolio.PORTFOLIO_AWARDS,
+      ),
       {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
@@ -157,6 +173,72 @@ function buildHomeJsonLd(SKILLS, AGENT_META) {
   }
 }
 
+function buildPortfolioJsonLd(portfolio) {
+  const { PORTFOLIO_PROFILE, PORTFOLIO_EDUCATION, PORTFOLIO_AWARDS, PORTFOLIO_PROJECTS } = portfolio
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildPersonSchema(PORTFOLIO_PROFILE, PORTFOLIO_EDUCATION, PORTFOLIO_AWARDS),
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'THẮNG IT', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Portfolio', item: `${SITE_URL}/portfolio/` },
+        ],
+      },
+      {
+        '@type': 'ProfilePage',
+        url: `${SITE_URL}/portfolio/`,
+        name: `Portfolio · ${PORTFOLIO_PROFILE.name} | ${PORTFOLIO_PROFILE.role}`,
+        description: PORTFOLIO_PROFILE.bio,
+        inLanguage: 'vi',
+        mainEntity: { '@id': `${SITE_URL}/#person` },
+        hasPart: PORTFOLIO_PROJECTS.map((project) => ({
+          '@type': 'SoftwareSourceCode',
+          name: project.title,
+          description: project.summary,
+          url: `${SITE_URL}/portfolio/${project.slug}/`,
+          programmingLanguage: project.technologies.slice(0, 6),
+          ...(project.repositories?.[0] ? { codeRepository: project.repositories[0].url } : {}),
+        })),
+      },
+    ],
+  }
+}
+
+function buildProjectJsonLd(project, portfolio) {
+  const pageUrl = `${SITE_URL}/portfolio/${project.slug}/`
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildPersonSchema(
+        portfolio.PORTFOLIO_PROFILE,
+        portfolio.PORTFOLIO_EDUCATION,
+        portfolio.PORTFOLIO_AWARDS,
+      ),
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'THẮNG IT', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Portfolio', item: `${SITE_URL}/portfolio/` },
+          { '@type': 'ListItem', position: 3, name: project.shortTitle, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'SoftwareSourceCode',
+        name: project.title,
+        description: project.summary,
+        url: pageUrl,
+        inLanguage: 'vi',
+        author: { '@id': `${SITE_URL}/#person` },
+        programmingLanguage: project.technologies.slice(0, 8),
+        keywords: project.technologies.join(', '),
+        ...(project.repositories?.[0] ? { codeRepository: project.repositories[0].url } : {}),
+      },
+    ],
+  }
+}
+
 function buildHomeStaticFallback(SKILLS) {
   const items = SKILLS.map(
     (s) => `
@@ -171,16 +253,87 @@ function buildHomeStaticFallback(SKILLS) {
       <div style="max-width:960px;margin:0 auto;padding:40px 20px;font-family:system-ui,sans-serif;color:#EAE0CC;background:#141414">
         <h1>THẮNG IT · Kho ${SKILLS.length} AI Skill làm video tự động miễn phí</h1>
         <p>Kho AI Skill đóng gói sẵn dạng ZIP cho Antigravity, Claude Code, Cursor và Codex. Xem video kết quả thực tế (9:16 và 16:9) và kiểm tra SKILL.md trước khi tải.</p>
+        <p><a href="/portfolio/" style="color:#EAE0CC">Xem Portfolio Trần Kim Thắng</a></p>
         <ul>${items}</ul>
         <p><a href="https://www.tiktok.com/@thang.hocit" style="color:#EAE0CC">TikTok @thang.hocit</a></p>
       </div>
     </noscript>`
 }
 
-function buildSitemapXml(SKILLS) {
+/** Render an SPA-hydratable static HTML entrypoint carrying Vite bundles + tailored SEO head + noscript fallback. */
+function renderSpaRouteHtml({
+  viteAssetTags,
+  title,
+  description,
+  keywords,
+  canonicalUrl,
+  ogType,
+  ogImage,
+  ogImageAlt,
+  jsonLd,
+  noscriptHtml,
+}) {
+  return `<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
+    <meta name="keywords" content="${escapeHtml(keywords)}" />
+    <meta name="author" content="Trần Kim Thắng (ThangHocIT)" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="theme-color" content="#141414" />
+    <meta name="apple-mobile-web-app-title" content="THẮNG IT" />
+    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="${escapeHtml(ogType)}" />
+    <meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
+    <meta property="og:title" content="${escapeHtml(title)}" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:image" content="${escapeHtml(ogImage)}" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(title)}" />
+    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
+    <meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    ${viteAssetTags}
+    <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>${noscriptHtml}</noscript>
+  </body>
+</html>
+`
+}
+
+function buildSitemapXml(SKILLS, PROJECTS) {
   const latestDate = SKILLS.reduce(
     (max, s) => (s.updatedAt > max ? s.updatedAt : max),
-    '2026-12-20',
+    '2026-12-25',
   )
 
   const homeEntry = `  <url>
@@ -193,6 +346,26 @@ function buildSitemapXml(SKILLS) {
       <image:title>${escapeXml('THẮNG IT · Kho AI Skill làm video tự động miễn phí')}</image:title>
     </image:image>
   </url>`
+
+  const portfolioEntry = `  <url>
+    <loc>${SITE_URL}/portfolio/</loc>
+    <lastmod>${latestDate}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>${PORTFOLIO_OG_IMAGE}</image:loc>
+      <image:title>${escapeXml('Portfolio Trần Kim Thắng | Backend & Full-Stack Software Engineer')}</image:title>
+    </image:image>
+  </url>`
+
+  const projectEntries = PROJECTS.map(
+    (project) => `  <url>
+    <loc>${escapeXml(`${SITE_URL}/portfolio/${project.slug}/`)}</loc>
+    <lastmod>${latestDate}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>`,
+  ).join('\n')
 
   const skillEntries = SKILLS.map((skill) => {
     const v = skill.videos[0]
@@ -227,6 +400,8 @@ function buildSitemapXml(SKILLS) {
   xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"
 >
 ${homeEntry}
+${portfolioEntry}
+${projectEntries}
 ${skillEntries}
 </urlset>
 `
@@ -275,9 +450,9 @@ function renderSkillLandingHtml(skill, allSkills, AGENT_META) {
         },
         author: {
           '@type': 'Person',
-          name: 'Thắng Học IT',
-          url: `${SITE_URL}/`,
-          sameAs: ['https://www.tiktok.com/@thang.hocit'],
+          name: 'Trần Kim Thắng',
+          url: `${SITE_URL}/portfolio/`,
+          sameAs: ['https://github.com/KeyT9999', 'https://www.tiktok.com/@thang.hocit'],
         },
         keywords: skill.tags.join(', '),
       },
@@ -299,7 +474,6 @@ function renderSkillLandingHtml(skill, allSkills, AGENT_META) {
     .map((f) => `<li>${escapeHtml(f)}</li>`)
     .join('\n')
   const moreFiles = Math.max(0, skill.packageMeta.fileCount - 20)
-
   const skillMdSnippet = skill.packageMeta.skillMdPreview.slice(0, 2400)
 
   return `<!doctype html>
@@ -310,7 +484,7 @@ function renderSkillLandingHtml(skill, allSkills, AGENT_META) {
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(desc)}" />
     <meta name="keywords" content="${escapeHtml([...skill.tags, 'AI Skill', 'ThangHocIT', 'SKILL.md'].join(', '))}" />
-    <meta name="author" content="Thắng Học IT (ThangHocIT)" />
+    <meta name="author" content="Trần Kim Thắng (ThangHocIT)" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#141414" />
     <link rel="canonical" href="${escapeHtml(pageUrl)}" />
@@ -400,6 +574,7 @@ function renderSkillLandingHtml(skill, allSkills, AGENT_META) {
         <a class="brand" href="/">ThangHocIT</a>
         <nav class="nav-links" aria-label="Điều hướng">
           <a href="/#skills">Kho Skill</a>
+          <a href="/portfolio/">Portfolio</a>
           <a href="https://www.tiktok.com/@thang.hocit" target="_blank" rel="noopener noreferrer">@thang.hocit</a>
         </nav>
       </div>
@@ -473,7 +648,7 @@ function renderSkillLandingHtml(skill, allSkills, AGENT_META) {
           ${fallbackRelated
             .map(
               (r) => `<a class="rel-card" href="/skills/${escapeHtml(r.slug)}/">
-                <img src="${escapeHtml(r.videos[0].posterUrl)}" alt="${escapeHtml(r.title)}" loading="lazy" style="object-position: ${r.videos[0].aspectRatio === '16:9' ? 'center' : 'top'}" />
+                <img src="${escapeHtml(r.videos[0].posterUrl)}" alt="${escapeHtml(r.title)}" loading="lazy" />
                 <div class="rel-title">${escapeHtml(r.title)}</div>
                 <div style="font-size:0.85rem;color:var(--muted);margin-top:4px">${escapeHtml(r.categoryLabel)} · ${escapeHtml(r.packageMeta.version)}</div>
               </a>`,
@@ -499,10 +674,15 @@ async function run() {
     throw new Error('dist/ not found — run vite build first')
   }
 
-  const { SKILLS, AGENT_META } = await loadSkillsData()
+  const [{ SKILLS, AGENT_META }, portfolio] = await Promise.all([
+    bundleModule('src/data/skills.ts', 'skills'),
+    bundleModule('src/data/portfolio.ts', 'portfolio'),
+  ])
+
+  const { PORTFOLIO_PROFILE, PORTFOLIO_PROJECTS } = portfolio
 
   // 1. Write sitemap.xml to both public/ and dist/
-  const sitemapXml = buildSitemapXml(SKILLS)
+  const sitemapXml = buildSitemapXml(SKILLS, PORTFOLIO_PROJECTS)
   fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf8')
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8')
 
@@ -512,11 +692,18 @@ async function run() {
     fs.copyFileSync(robotsPath, path.join(DIST_DIR, 'robots.txt'))
   }
 
-  // 3. Inject JSON-LD @graph and semantic <noscript> index into dist/index.html
+  // 3. Extract Vite built asset tags from dist/index.html BEFORE mutating it
   const indexHtmlPath = path.join(DIST_DIR, 'index.html')
   let indexHtml = fs.readFileSync(indexHtmlPath, 'utf8')
+  const assetMatches =
+    indexHtml.match(
+      /<script[^>]+src="\/assets\/[^"]+"[^>]*><\/script>|<link[^>]+href="\/assets\/[^"]+"[^>]*>/g,
+    ) ?? []
+  const viteAssetTags = assetMatches.join('\n    ')
+
+  // 4. Inject JSON-LD @graph and semantic <noscript> index into dist/index.html
   const jsonLdScript = `<script type="application/ld+json">${JSON.stringify(
-    buildHomeJsonLd(SKILLS, AGENT_META),
+    buildHomeJsonLd(SKILLS, AGENT_META, portfolio),
   )}</script>`
 
   if (!indexHtml.includes('application/ld+json')) {
@@ -528,7 +715,79 @@ async function run() {
   }
   fs.writeFileSync(indexHtmlPath, indexHtml, 'utf8')
 
-  // 4. Generate 15 dedicated crawlable static HTML pages: dist/skills/<slug>/index.html
+  // 5. Generate SPA-hydratable static SEO entry for /portfolio/
+  const portfolioDir = path.join(DIST_DIR, 'portfolio')
+  fs.mkdirSync(portfolioDir, { recursive: true })
+  const portfolioNoscript = `<div style="max-width:960px;margin:0 auto;padding:40px 20px;font-family:system-ui,sans-serif;color:#EAE0CC;background:#141414">
+    <h1>${escapeHtml(PORTFOLIO_PROFILE.name)} · ${escapeHtml(PORTFOLIO_PROFILE.role)}</h1>
+    <p>${escapeHtml(PORTFOLIO_PROFILE.shortIntro)}</p>
+    <p>${escapeHtml(PORTFOLIO_PROFILE.bio)}</p>
+    <h2>Dự án tiêu biểu</h2>
+    <ul>${PORTFOLIO_PROJECTS.map(
+      (p) =>
+        `<li><a href="/portfolio/${escapeHtml(p.slug)}/" style="color:#EAE0CC">${escapeHtml(p.title)}</a> · ${escapeHtml(p.summary)}</li>`,
+    ).join('')}</ul>
+    <p>Liên hệ: <a href="mailto:${escapeHtml(PORTFOLIO_PROFILE.email)}" style="color:#EAE0CC">${escapeHtml(PORTFOLIO_PROFILE.email)}</a></p>
+  </div>`
+
+  fs.writeFileSync(
+    path.join(portfolioDir, 'index.html'),
+    renderSpaRouteHtml({
+      viteAssetTags,
+      title: `Portfolio · ${PORTFOLIO_PROFILE.name} | ${PORTFOLIO_PROFILE.role}`,
+      description: PORTFOLIO_PROFILE.shortIntro,
+      keywords: [
+        PORTFOLIO_PROFILE.name,
+        PORTFOLIO_PROFILE.handle,
+        'Backend Software Engineer',
+        'NestJS',
+        'Java Spring Boot',
+        'FastAPI',
+        'PostgreSQL',
+        'RAG',
+        'Portfolio',
+      ].join(', '),
+      canonicalUrl: `${SITE_URL}/portfolio/`,
+      ogType: 'profile',
+      ogImage: PORTFOLIO_OG_IMAGE,
+      ogImageAlt: `Portfolio ${PORTFOLIO_PROFILE.name} | ${PORTFOLIO_PROFILE.role}`,
+      jsonLd: buildPortfolioJsonLd(portfolio),
+      noscriptHtml: portfolioNoscript,
+    }),
+    'utf8',
+  )
+
+  // 6. Generate SPA-hydratable static SEO entries for /portfolio/<slug>/ (5 projects)
+  for (const project of PORTFOLIO_PROJECTS) {
+    const projDir = path.join(portfolioDir, project.slug)
+    fs.mkdirSync(projDir, { recursive: true })
+    const projNoscript = `<div style="max-width:960px;margin:0 auto;padding:40px 20px;font-family:system-ui,sans-serif;color:#EAE0CC;background:#141414">
+      <p><a href="/portfolio/" style="color:#EAE0CC">← Portfolio ${escapeHtml(PORTFOLIO_PROFILE.name)}</a></p>
+      <h1>${escapeHtml(project.title)}</h1>
+      <p>${escapeHtml(project.role)} · ${escapeHtml(project.period)}</p>
+      <p>${escapeHtml(project.summary)}</p>
+      <p>Công nghệ: ${escapeHtml(project.technologies.join(', '))}</p>
+    </div>`
+
+    fs.writeFileSync(
+      path.join(projDir, 'index.html'),
+      renderSpaRouteHtml({
+        viteAssetTags,
+        title: `${project.title} | Portfolio ${PORTFOLIO_PROFILE.name}`,
+        description: project.summary.slice(0, 158),
+        keywords: [...project.technologies, project.shortTitle, PORTFOLIO_PROFILE.name, 'Portfolio'].join(', '),
+        canonicalUrl: `${SITE_URL}/portfolio/${project.slug}/`,
+        ogType: 'article',
+        ogImage: PORTFOLIO_OG_IMAGE,
+        ogImageAlt: `${project.title} | ${PORTFOLIO_PROFILE.name}`,
+        jsonLd: buildProjectJsonLd(project, portfolio),
+        noscriptHtml: projNoscript,
+      }),
+      'utf8',
+    )
+  }
+
+  // 7. Generate dedicated crawlable static HTML pages: dist/skills/<slug>/index.html
   for (const skill of SKILLS) {
     const outDir = path.join(DIST_DIR, 'skills', skill.slug)
     fs.mkdirSync(outDir, { recursive: true })
@@ -539,8 +798,9 @@ async function run() {
     )
   }
 
+  const totalUrls = 2 + PORTFOLIO_PROJECTS.length + SKILLS.length
   console.log(
-    `SEO ready for ${SITE_URL}: sitemap.xml (${SKILLS.length + 1} URLs), JSON-LD @graph, and ${SKILLS.length} static /skills/<slug>/ pages generated.`,
+    `SEO ready for ${SITE_URL}: sitemap.xml (${totalUrls} URLs), /portfolio/ + ${PORTFOLIO_PROJECTS.length} project routes, and ${SKILLS.length} static /skills/<slug>/ pages generated.`,
   )
 }
 

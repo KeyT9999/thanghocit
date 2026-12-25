@@ -15,6 +15,46 @@
     </image:image>
   </url>
   <url>
+    <loc>https://thanghocit.id.vn/portfolio/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/og/portfolio.jpg</image:loc>
+      <image:title>Portfolio Trần Kim Thắng | Backend &amp; Full-Stack Software Engineer</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/portfolio/continuum-ai-platform/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/portfolio/tami-garment-erp/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/portfolio/keyt-shop-ecosystem/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/portfolio/restaurant-booking-platform/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/portfolio/ebook-reading-website/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://thanghocit.id.vn/skills/diorama-25d-story/</loc>
     <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>

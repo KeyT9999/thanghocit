@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export function Footer() {
   return (
     <footer className="border-t border-[var(--line-subtle)] bg-[var(--bg-canvas)]">
@@ -7,22 +9,30 @@ export function Footer() {
             ThangHocIT
           </p>
           <p className="mt-1 text-scale-sm text-[var(--ink-muted)]">
-            Kho chia sẻ AI Skill đóng gói ZIP kèm video kết quả thực tế.
+            Kho chia sẻ AI Skill đóng gói ZIP và portfolio cá nhân của Trần Kim Thắng.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-6 text-scale-sm text-[var(--ink-muted)]">
-          <a
-            href="#top"
-            className="transition-colors duration-150 hover:text-[var(--ink-primary)]"
-          >
-            Lên đầu trang
-          </a>
-          <a
-            href="#skills"
+          <Link
+            to="/#skills"
             className="transition-colors duration-150 hover:text-[var(--ink-primary)]"
           >
             Kho Skill
+          </Link>
+          <Link
+            to="/portfolio"
+            className="transition-colors duration-150 hover:text-[var(--ink-primary)]"
+          >
+            Portfolio
+          </Link>
+          <a
+            href="https://github.com/KeyT9999"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors duration-150 hover:text-[var(--ink-primary)]"
+          >
+            GitHub
           </a>
           <a
             href="https://www.tiktok.com/@thang.hocit"
