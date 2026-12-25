@@ -1,10 +1,66 @@
-import { Link } from 'react-router-dom'
+import { useRef } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { EASE_EDITORIAL, gsap, useGSAP } from '../lib/gsap'
 
 export function Footer() {
+  const footerRef = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+
+  useGSAP(
+    () => {
+      const root = footerRef.current
+      if (!root) return
+
+      const mm = gsap.matchMedia()
+      mm.add(
+        '(prefers-reduced-motion: no-preference)',
+        () => {
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: root,
+              start: 'top bottom-=12',
+              once: true,
+            },
+          })
+
+          tl.from('[data-footer-hairline]', {
+            scaleX: 0,
+            transformOrigin: 'left center',
+            duration: 0.85,
+            ease: EASE_EDITORIAL,
+            clearProps: 'transform',
+          }).from(
+            '[data-footer-item]',
+            {
+              opacity: 0,
+              y: 14,
+              duration: 0.62,
+              stagger: 0.06,
+              ease: EASE_EDITORIAL,
+              clearProps: 'transform,opacity',
+            },
+            '-=0.55',
+          )
+        },
+        footerRef,
+      )
+    },
+    { scope: footerRef, dependencies: [pathname], revertOnUpdate: true },
+  )
+
   return (
-    <footer className="border-t border-[var(--line-subtle)] bg-[var(--bg-canvas)]">
+    <footer
+      ref={footerRef}
+      className="relative overflow-x-clip bg-[var(--bg-canvas)]"
+    >
+      <div
+        aria-hidden="true"
+        data-footer-hairline
+        className="h-px w-full origin-left bg-gradient-to-r from-[var(--line-strong)] via-[var(--accent-gold)]/45 to-[var(--line-subtle)]"
+      />
+
       <div className="mx-auto flex max-w-[1400px] flex-col gap-6 px-5 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-        <div>
+        <div data-footer-item>
           <p className="text-scale-body font-semibold text-[var(--ink-primary)]">
             ThangHocIT
           </p>
@@ -15,18 +71,21 @@ export function Footer() {
 
         <div className="flex flex-wrap items-center gap-6 text-scale-sm text-[var(--ink-muted)]">
           <Link
+            data-footer-item
             to="/#skills"
             className="transition-colors duration-150 hover:text-[var(--ink-primary)]"
           >
             Kho Skill
           </Link>
           <Link
+            data-footer-item
             to="/portfolio"
             className="transition-colors duration-150 hover:text-[var(--ink-primary)]"
           >
             Portfolio
           </Link>
           <a
+            data-footer-item
             href="https://github.com/KeyT9999"
             target="_blank"
             rel="noopener noreferrer"
@@ -35,6 +94,7 @@ export function Footer() {
             GitHub
           </a>
           <a
+            data-footer-item
             href="https://www.tiktok.com/@thang.hocit"
             target="_blank"
             rel="noopener noreferrer"
@@ -52,7 +112,9 @@ export function Footer() {
             </svg>
             <span>@thang.hocit</span>
           </a>
-          <span className="tabular-nums">© 2026 ThangHocIT</span>
+          <span data-footer-item className="tabular-nums">
+            © 2026 ThangHocIT
+          </span>
         </div>
       </div>
     </footer>

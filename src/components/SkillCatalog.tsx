@@ -2,6 +2,16 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowUpRight, Bookmark, Download, Search, X } from 'lucide-react'
 import type { AgentId, CategoryId, Skill } from '../types/skill'
 import { AGENT_META, CATEGORY_OPTIONS } from '../data/skills'
+import {
+  EASE_EDITORIAL,
+  EASE_SMOOTH,
+  Flip,
+  ScrollTrigger,
+  attach3DCardTilt,
+  gsap,
+  prefersReducedMotion,
+  useGSAP,
+} from '../lib/gsap'
 import { formatBytes, formatDuration } from '../utils/format'
 import { VideoStage } from './VideoStage'
 
@@ -40,48 +50,313 @@ export function SkillCatalog({
 }: SkillCatalogProps) {
   const [activePreviewId, setActivePreviewId] = useState<string | null>(null)
   const sectionRef = useRef<HTMLElement | null>(null)
-  const [sectionVisible, setSectionVisible] = useState(false)
+  const gridRef = useRef<HTMLDivElement | null>(null)
+  const tabButtonRefs = useRef<(HTMLButtonElement | null)[]>([])
 
-  useEffect(() => {
-    const el = sectionRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setSectionVisible(true)
+  const flipStateRef = useRef<Flip.FlipState | null>(null)
+  const batchTriggersRef = useRef<ScrollTrigger[]>([])
+  const isInitialFilterRenderRef = useRef(true)
+  const tiltCleanupsRef = useRef<Map<HTMLElement, () => void>>(new Map())
+
+  const cardIdsKey = skills.map((s) => s.id).join(',')
+  const filterKey = `${selectedCategory}|${selectedAgent}|${showSavedOnly ? '1' : '0'}|${searchQuery
+    .trim()
+    .toLowerCase()}|${cardIdsKey}`
+
+  const captureFlipState = () => {
+    if (prefersReducedMotion() || !gridRef.current) {
+      flipStateRef.current = null
       return
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setSectionVisible(true)
-      return
-    }
+    const cards = gsap.utils.toArray<HTMLElement>('.skill-catalog-card', gridRef.current)
+    flipStateRef.current = cards.length > 0 ? Flip.getState(cards) : null
+  }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setSectionVisible(true)
-          observer.disconnect()
+  // Initial scroll-triggered reveals: header + ScrollTrigger.batch staggered 3D card entrances
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const headerEls = gsap.utils.toArray<HTMLElement>('.catalog-reveal', sectionRef.current)
+        if (headerEls.length > 0) {
+          gsap.from(headerEls, {
+            y: 22,
+            autoAlpha: 0,
+            duration: 0.72,
+            stagger: 0.08,
+            ease: EASE_EDITORIAL,
+            clearProps: 'transform,opacity,visibility',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 90%',
+              once: true,
+              fastScrollEnd: true,
+            },
+          })
         }
-      },
-      { threshold: 0.08 },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
+
+        if (!gridRef.current) return
+        const cards = gsap.utils.toArray<HTMLElement>('.skill-catalog-card', gridRef.current)
+        if (cards.length === 0) return
+
+        gsap.set(cards, {
+          y: 36,
+          rotationX: 6,
+          autoAlpha: 0,
+          transformPerspective: 1100,
+          transformOrigin: '50% 100%',
+        })
+
+        const revealBatch = (batch: Element[], triggers: ScrollTrigger[]) => {
+          triggers.forEach((st) => st.kill())
+          gsap.to(batch, {
+            y: 0,
+            rotationX: 0,
+            autoAlpha: 1,
+            duration: 0.72,
+            ease: EASE_EDITORIAL,
+            stagger: 0.08,
+            overwrite: 'auto',
+            clearProps: 'transformOrigin',
+          })
+        }
+
+        const triggers = ScrollTrigger.batch(cards, {
+          start: 'top 92%',
+          interval: 0.08,
+          batchMax: 3,
+          onEnter: revealBatch,
+          onEnterBack: revealBatch,
+        })
+
+        batchTriggersRef.current = triggers
+
+        return () => {
+          batchTriggersRef.current.forEach((st) => st.kill())
+          batchTriggersRef.current = []
+        }
+      })
+
+      return () => mm.revert()
+    },
+    { scope: sectionRef },
+  )
+
+  // GSAP Flip layout transitions when switching Category tabs, Agent filter, Saved filter, or Search
+  useGSAP(
+    () => {
+      if (isInitialFilterRenderRef.current) {
+        isInitialFilterRenderRef.current = false
+        return
+      }
+
+      // Kill any unentered initial batch triggers so newly promoted cards never stay hidden
+      if (batchTriggersRef.current.length > 0) {
+        batchTriggersRef.current.forEach((st) => st.kill())
+        batchTriggersRef.current = []
+      }
+
+      const prevState = flipStateRef.current
+      flipStateRef.current = null
+
+      const refreshSoon = () => {
+        window.requestAnimationFrame(() => {
+          ScrollTrigger.refresh()
+        })
+      }
+
+      if (!gridRef.current) {
+        if (!prefersReducedMotion()) {
+          const emptyEl = sectionRef.current?.querySelector<HTMLElement>('.catalog-empty-state')
+          if (emptyEl) {
+            gsap.fromTo(
+              emptyEl,
+              { autoAlpha: 0, y: 16 },
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.4,
+                ease: EASE_EDITORIAL,
+                clearProps: 'transform,opacity,visibility',
+              },
+            )
+          }
+        }
+        refreshSoon()
+        return
+      }
+
+      const currentCards = gsap.utils.toArray<HTMLElement>('.skill-catalog-card', gridRef.current)
+      if (currentCards.length === 0) {
+        refreshSoon()
+        return
+      }
+
+      gsap.killTweensOf(currentCards)
+
+      if (prefersReducedMotion()) {
+        gsap.set(currentCards, {
+          autoAlpha: 1,
+          x: 0,
+          y: 0,
+          rotationX: 0,
+          rotationY: 0,
+          scale: 1,
+          clearProps: 'transform,opacity,visibility,transformOrigin',
+        })
+        refreshSoon()
+        return
+      }
+
+      // Normalize every card so none remain invisible from pre-scroll batch setup
+      gsap.set(currentCards, {
+        autoAlpha: 1,
+        y: 0,
+        rotationX: 0,
+        rotationY: 0,
+        scale: 1,
+        transformPerspective: 1100,
+        clearProps: 'transformOrigin',
+      })
+
+      if (prevState) {
+        Flip.from(prevState, {
+          targets: currentCards,
+          duration: 0.56,
+          ease: EASE_SMOOTH,
+          stagger: 0.03,
+          scale: false,
+          simple: true,
+          prune: true,
+          onEnter: (elements) =>
+            gsap.fromTo(
+              elements,
+              { autoAlpha: 0, y: 26, rotationX: 5 },
+              {
+                autoAlpha: 1,
+                y: 0,
+                rotationX: 0,
+                duration: 0.48,
+                ease: EASE_EDITORIAL,
+                stagger: 0.045,
+                overwrite: 'auto',
+              },
+            ),
+          onComplete: () => {
+            gsap.set(currentCards, {
+              autoAlpha: 1,
+              x: 0,
+              y: 0,
+              rotationX: 0,
+              clearProps: 'left,top,width,height,position',
+            })
+            refreshSoon()
+          },
+        })
+      } else {
+        // Fallback when filter changed externally (e.g., Navbar Saved toggle or returning from 0 results)
+        gsap.fromTo(
+          currentCards,
+          { autoAlpha: 0, y: 24, rotationX: 5 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            rotationX: 0,
+            duration: 0.5,
+            ease: EASE_EDITORIAL,
+            stagger: 0.04,
+            overwrite: 'auto',
+            onComplete: refreshSoon,
+          },
+        )
+      }
+    },
+    { scope: sectionRef, dependencies: [filterKey] },
+  )
+
+  // Attach shared 3D tilt + cream/gold specular sheen to rendered skill cards without disturbing surviving cards
+  useEffect(() => {
+    const cleanups = tiltCleanupsRef.current
+    const currentSet = new Set<HTMLElement>()
+
+    if (gridRef.current) {
+      const cards = gridRef.current.querySelectorAll<HTMLElement>('.skill-catalog-card')
+      cards.forEach((card) => {
+        currentSet.add(card)
+        if (!cleanups.has(card)) {
+          cleanups.set(card, attach3DCardTilt(card, { maxTilt: 5.5, perspective: 1100 }))
+        }
+      })
+    }
+
+    for (const [el, dispose] of cleanups.entries()) {
+      if (!currentSet.has(el)) {
+        dispose()
+        cleanups.delete(el)
+      }
+    }
+  }, [cardIdsKey])
+
+  // Clean up all tilt listeners on unmount
+  useEffect(() => {
+    const cleanups = tiltCleanupsRef.current
+    return () => {
+      for (const dispose of cleanups.values()) {
+        dispose()
+      }
+      cleanups.clear()
+    }
   }, [])
 
+  const handleCategorySelect = (cat: CategoryId) => {
+    if (cat === selectedCategory) return
+    captureFlipState()
+    onCategoryChange(cat)
+  }
+
+  const handleAgentSelect = (agent: AgentId | 'all') => {
+    captureFlipState()
+    onAgentChange(agent)
+  }
+
+  const handleToggleSaved = () => {
+    captureFlipState()
+    onToggleSavedOnly()
+  }
+
+  const handleSearchInput = (value: string) => {
+    captureFlipState()
+    onSearchChange(value)
+  }
+
+  const handleResetFilters = () => {
+    captureFlipState()
+    onSearchChange('')
+    onCategoryChange('all')
+    onAgentChange('all')
+    if (showSavedOnly) onToggleSavedOnly()
+  }
+
   const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    let nextIdx: number | null = null
     if (e.key === 'ArrowRight') {
       e.preventDefault()
-      const next = CATEGORY_OPTIONS[(idx + 1) % CATEGORY_OPTIONS.length]
-      onCategoryChange(next.id)
+      nextIdx = (idx + 1) % CATEGORY_OPTIONS.length
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault()
-      const prev =
-        CATEGORY_OPTIONS[(idx - 1 + CATEGORY_OPTIONS.length) % CATEGORY_OPTIONS.length]
-      onCategoryChange(prev.id)
+      nextIdx = (idx - 1 + CATEGORY_OPTIONS.length) % CATEGORY_OPTIONS.length
     } else if (e.key === 'Home') {
       e.preventDefault()
-      onCategoryChange(CATEGORY_OPTIONS[0].id)
+      nextIdx = 0
     } else if (e.key === 'End') {
       e.preventDefault()
-      onCategoryChange(CATEGORY_OPTIONS[CATEGORY_OPTIONS.length - 1].id)
+      nextIdx = CATEGORY_OPTIONS.length - 1
+    }
+
+    if (nextIdx !== null) {
+      handleCategorySelect(CATEGORY_OPTIONS[nextIdx].id)
+      tabButtonRefs.current[nextIdx]?.focus()
     }
   }
 
@@ -100,9 +375,7 @@ export function SkillCatalog({
         className="scroll-mt-16 border-t border-[var(--line-subtle)]"
       >
         <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-          <div
-            className={`reveal-item ${sectionVisible ? 'is-visible' : ''} mb-10 flex flex-wrap items-baseline justify-between gap-4`}
-          >
+          <div className="catalog-reveal mb-10 flex flex-wrap items-baseline justify-between gap-4">
             <h2
               id="catalog-heading"
               className="text-scale-heading font-semibold text-[var(--ink-primary)]"
@@ -117,21 +390,13 @@ export function SkillCatalog({
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 items-start">
             {/* Full playable video output player with native sound & seek controls */}
-            <div
-              style={{ transitionDelay: '90ms' }}
-              className={`reveal-item ${sectionVisible ? 'is-visible' : ''} lg:col-span-6`}
-            >
+            <div className="catalog-reveal lg:col-span-6">
               <VideoStage video={leadVideo} mode="detail" />
-              <p className="mt-3 text-scale-sm text-[var(--ink-muted)]">
-                {leadVideo.title}
-              </p>
+              <p className="mt-3 text-scale-sm text-[var(--ink-muted)]">{leadVideo.title}</p>
             </div>
 
             {/* Skill specs, prompt, direct .zip download & full package inspector */}
-            <div
-              style={{ transitionDelay: '180ms' }}
-              className={`reveal-item ${sectionVisible ? 'is-visible' : ''} lg:col-span-6 flex flex-col gap-6`}
-            >
+            <div className="catalog-reveal lg:col-span-6 flex flex-col gap-6">
               <div>
                 <h3 className="text-scale-heading font-semibold text-[var(--ink-primary)]">
                   {skill.title}
@@ -217,9 +482,7 @@ export function SkillCatalog({
       className="scroll-mt-16 border-t border-[var(--line-subtle)]"
     >
       <div className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
-        <div
-          className={`reveal-item ${sectionVisible ? 'is-visible' : ''} flex flex-wrap items-baseline justify-between gap-4`}
-        >
+        <div className="catalog-reveal flex flex-wrap items-baseline justify-between gap-4">
           <h2
             id="catalog-heading"
             className="text-scale-heading font-semibold text-[var(--ink-primary)]"
@@ -232,7 +495,7 @@ export function SkillCatalog({
         </div>
 
         {/* Clean non-button filter bar: search + native select + dynamic category tabs */}
-        <div className="mt-8 flex flex-col gap-5 border-b border-[var(--line-subtle)] pb-5">
+        <div className="catalog-reveal mt-8 flex flex-col gap-5 border-b border-[var(--line-subtle)] pb-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="relative w-full md:max-w-md">
               <Search
@@ -243,7 +506,7 @@ export function SkillCatalog({
                 ref={searchInputRef}
                 type="search"
                 value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
+                onChange={(e) => handleSearchInput(e.target.value)}
                 placeholder="Tìm theo tên skill, video output hoặc công cụ..."
                 aria-label="Tìm kiếm AI Skill"
                 className="w-full bg-[var(--bg-surface)] border border-[var(--line-subtle)] py-2.5 pl-10 pr-10 text-scale-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-150 focus:border-[var(--line-strong)] focus:outline-none"
@@ -251,7 +514,7 @@ export function SkillCatalog({
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => onSearchChange('')}
+                  onClick={() => handleSearchInput('')}
                   aria-label="Xóa từ khóa tìm kiếm"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[var(--ink-muted)] transition-colors duration-150 hover:text-[var(--ink-primary)] cursor-pointer"
                 >
@@ -265,7 +528,7 @@ export function SkillCatalog({
                 <span>AI Agent</span>
                 <select
                   value={selectedAgent}
-                  onChange={(e) => onAgentChange(e.target.value as AgentId | 'all')}
+                  onChange={(e) => handleAgentSelect(e.target.value as AgentId | 'all')}
                   aria-label="Lọc theo AI Agent tương thích"
                   className="bg-[var(--bg-surface)] border border-[var(--line-subtle)] px-3 py-2 text-scale-sm text-[var(--ink-primary)] transition-colors duration-150 focus:border-[var(--line-strong)] focus:outline-none cursor-pointer"
                 >
@@ -282,7 +545,7 @@ export function SkillCatalog({
                 <input
                   type="checkbox"
                   checked={showSavedOnly}
-                  onChange={onToggleSavedOnly}
+                  onChange={handleToggleSaved}
                   className="h-4 w-4 accent-[#EAE0CC] cursor-pointer"
                 />
                 <span>Chỉ xem đã lưu</span>
@@ -301,11 +564,14 @@ export function SkillCatalog({
                 return (
                   <button
                     key={cat.id}
+                    ref={(el) => {
+                      tabButtonRefs.current[idx] = el
+                    }}
                     type="button"
                     role="tab"
                     aria-selected={selected}
                     tabIndex={selected ? 0 : -1}
-                    onClick={() => onCategoryChange(cat.id)}
+                    onClick={() => handleCategorySelect(cat.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
                     className="editorial-tab flex-none pb-2.5 text-scale-sm font-medium whitespace-nowrap cursor-pointer"
                   >
@@ -319,18 +585,13 @@ export function SkillCatalog({
 
         {/* Skill Showcase Grid */}
         {skills.length === 0 ? (
-          <div className="py-20 text-center">
+          <div className="catalog-empty-state py-20 text-center">
             <p className="text-scale-body text-[var(--ink-body)]">
               Không tìm thấy skill phù hợp với bộ lọc hiện tại.
             </p>
             <button
               type="button"
-              onClick={() => {
-                onSearchChange('')
-                onCategoryChange('all')
-                onAgentChange('all')
-                if (showSavedOnly) onToggleSavedOnly()
-              }}
+              onClick={handleResetFilters}
               className="mt-5 inline-flex items-center border border-[var(--line-strong)] px-5 py-2.5 text-scale-sm text-[var(--ink-primary)] transition-colors duration-150 hover:bg-[var(--ink-primary)] hover:text-[#141414] cursor-pointer"
             >
               Đặt lại bộ lọc
@@ -338,11 +599,12 @@ export function SkillCatalog({
           </div>
         ) : (
           <div
-            className={`mt-10 grid grid-cols-1 gap-x-7 gap-y-12 md:grid-cols-2 ${
+            ref={gridRef}
+            className={`perspective-stage mt-10 grid grid-cols-1 gap-x-7 gap-y-10 md:grid-cols-2 ${
               totalCount >= 3 ? 'lg:grid-cols-3' : ''
             }`}
           >
-            {skills.map((skill, idx) => {
+            {skills.map((skill) => {
               const video = skill.videos[0]
               const isSaved = savedSlugs.has(skill.slug)
               const agentsText = skill.compatibleAgents
@@ -352,14 +614,12 @@ export function SkillCatalog({
               return (
                 <article
                   key={skill.id}
-                  style={{ transitionDelay: `${Math.min(idx * 90, 270)}ms` }}
-                  className={`reveal-item ${sectionVisible ? 'is-visible' : ''} group flex flex-col justify-between border-b border-[var(--line-subtle)] pb-8`}
+                  data-flip-id={skill.id}
+                  data-gsap="catalog-card"
+                  className="skill-catalog-card card-3d-tilt group flex flex-col justify-between bg-[var(--bg-surface)]/45 border border-[var(--line-subtle)] p-4 sm:p-5 transition-colors duration-200 hover:border-[var(--line-strong)]"
                 >
                   <div>
-                    <div
-                      onClick={() => onOpenSkill(skill)}
-                      className="cursor-pointer"
-                    >
+                    <div onClick={() => onOpenSkill(skill)} className="cursor-pointer">
                       <VideoStage
                         video={video}
                         mode="card"
@@ -376,8 +636,8 @@ export function SkillCatalog({
                         {skill.categoryLabel}
                       </p>
                       <p className="text-scale-sm tabular-nums text-[var(--ink-muted)]">
-                        {skill.packageMeta.version} · {formatBytes(skill.packageMeta.fileSizeBytes)} ·{' '}
-                        {skill.packageMeta.fileCount} tệp
+                        {skill.packageMeta.version} · {formatBytes(skill.packageMeta.fileSizeBytes)}{' '}
+                        · {skill.packageMeta.fileCount} tệp
                       </p>
                     </div>
 
@@ -385,7 +645,13 @@ export function SkillCatalog({
                       <a
                         href={`/skills/${skill.slug}/`}
                         onClick={(e) => {
-                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                          if (
+                            !e.metaKey &&
+                            !e.ctrlKey &&
+                            !e.shiftKey &&
+                            !e.altKey &&
+                            e.button === 0
+                          ) {
                             e.preventDefault()
                             onOpenSkill(skill)
                           }
@@ -408,7 +674,13 @@ export function SkillCatalog({
                       <a
                         href={`/skills/${skill.slug}/`}
                         onClick={(e) => {
-                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                          if (
+                            !e.metaKey &&
+                            !e.ctrlKey &&
+                            !e.shiftKey &&
+                            !e.altKey &&
+                            e.button === 0
+                          ) {
                             e.preventDefault()
                             onOpenSkill(skill)
                           }
@@ -430,10 +702,7 @@ export function SkillCatalog({
                             : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
-                        <Bookmark
-                          className="h-4 w-4"
-                          fill={isSaved ? 'currentColor' : 'none'}
-                        />
+                        <Bookmark className="h-4 w-4" fill={isSaved ? 'currentColor' : 'none'} />
                         <span className="sr-only sm:not-sr-only">
                           {isSaved ? 'Đã lưu' : 'Lưu'}
                         </span>

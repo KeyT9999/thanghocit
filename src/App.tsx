@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
+import { ScrollTrigger } from './lib/gsap'
 
 const HomePage = lazy(() =>
   import('./pages/HomePage').then((m) => ({ default: m.HomePage })),
@@ -30,14 +31,34 @@ function ScrollManager() {
   const { pathname, hash } = useLocation()
 
   useEffect(() => {
+    let raf1 = 0
+    let raf2 = 0
+    let timerId = 0
+
+    const scheduleRefresh = () => {
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          ScrollTrigger.refresh()
+        })
+      })
+    }
+
     if (hash && !hash.startsWith('#skill=')) {
       const id = hash.slice(1)
-      window.setTimeout(() => {
+      timerId = window.setTimeout(() => {
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+        scheduleRefresh()
       }, 60)
-      return
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+      scheduleRefresh()
     }
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+
+    return () => {
+      if (timerId) window.clearTimeout(timerId)
+      if (raf1) window.cancelAnimationFrame(raf1)
+      if (raf2) window.cancelAnimationFrame(raf2)
+    }
   }, [pathname, hash])
 
   return null

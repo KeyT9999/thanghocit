@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Bookmark, Check, Copy, Download, FileCode2, FolderTree, Link2, X } from 'lucide-react'
 import type { Skill } from '../types/skill'
 import { AGENT_META } from '../data/skills'
+import { EASE_EDITORIAL, gsap, prefersReducedMotion, useGSAP } from '../lib/gsap'
 import { formatBytes, formatDateVi } from '../utils/format'
 import { VideoStage } from './VideoStage'
 
@@ -23,13 +24,17 @@ export function SkillDetailDialog({
   const dialogRef = useRef<HTMLDialogElement | null>(null)
   const overviewPanelRef = useRef<HTMLDivElement | null>(null)
   const packagePanelRef = useRef<HTMLDivElement | null>(null)
+  const overviewInnerRef = useRef<HTMLDivElement | null>(null)
+  const packageInnerRef = useRef<HTMLDivElement | null>(null)
+  const tabButtonRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const animatedSkillIdRef = useRef<string | null>(null)
 
   const [activeTab, setActiveTab] = useState<DetailTab>('overview')
   const [selectedVideoIdx, setSelectedVideoIdx] = useState(0)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
 
-  // Open/close native <dialog> via showModal()
-  useEffect(() => {
+  // Open/close native <dialog> via showModal() before paint so GSAP entrance syncs seamlessly
+  useLayoutEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
 
@@ -43,6 +48,95 @@ export function SkillDetailDialog({
       dialog.close()
     }
   }, [skill])
+
+  // Staggered GSAP entrance choreography when a skill opens
+  useGSAP(
+    () => {
+      if (!skill) {
+        animatedSkillIdRef.current = null
+        return
+      }
+      if (prefersReducedMotion()) return
+
+      const tl = gsap.timeline({
+        defaults: {
+          ease: EASE_EDITORIAL,
+          clearProps: 'transform,opacity,visibility',
+        },
+      })
+
+      tl.from('.dialog-stagger-header', {
+        y: -12,
+        autoAlpha: 0,
+        duration: 0.36,
+      })
+        .from(
+          '.dialog-stagger-stage',
+          {
+            y: 22,
+            scale: 0.985,
+            autoAlpha: 0,
+            duration: 0.46,
+          },
+          '-=0.22',
+        )
+        .from(
+          ['.dialog-stagger-prompt', '.dialog-stagger-tabs'],
+          {
+            y: 18,
+            autoAlpha: 0,
+            duration: 0.42,
+            stagger: 0.08,
+          },
+          '-=0.3',
+        )
+        .from(
+          '.dialog-stagger-aside',
+          {
+            y: 22,
+            x: 10,
+            autoAlpha: 0,
+            duration: 0.46,
+          },
+          '-=0.36',
+        )
+    },
+    { scope: dialogRef, dependencies: [skill?.id], revertOnUpdate: true },
+  )
+
+  // Smooth crossfade/rise when toggling between "Tổng quan" and "Bên trong gói ZIP"
+  useGSAP(
+    () => {
+      if (!skill) return
+
+      // Skip the initial open render since the dialog entrance timeline already animates tabs
+      if (animatedSkillIdRef.current !== skill.id) {
+        animatedSkillIdRef.current = skill.id
+        return
+      }
+
+      if (prefersReducedMotion()) return
+
+      const activeInner =
+        activeTab === 'overview' ? overviewInnerRef.current : packageInnerRef.current
+      if (!activeInner) return
+
+      gsap.killTweensOf(activeInner)
+      gsap.fromTo(
+        activeInner,
+        { autoAlpha: 0, y: 14 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.34,
+          ease: EASE_EDITORIAL,
+          overwrite: 'auto',
+          clearProps: 'transform,opacity,visibility',
+        },
+      )
+    },
+    { scope: dialogRef, dependencies: [activeTab, skill?.id] },
+  )
 
   // Sync native close (Esc, backdrop click via closedby="any", or button)
   useEffect(() => {
@@ -127,7 +221,7 @@ export function SkillDetailDialog({
         <>
           {/* Sticky dialog header */}
           <div className="flex items-center justify-between gap-4 border-b border-[var(--line-subtle)] bg-[var(--bg-canvas)] px-5 py-4 sm:px-8">
-            <div className="min-w-0">
+            <div className="dialog-stagger-header min-w-0">
               <h1
                 id="skill-dialog-title"
                 className="truncate text-scale-heading font-semibold text-[var(--ink-primary)]"
@@ -155,13 +249,11 @@ export function SkillDetailDialog({
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
               {/* Left column: Output Video + Prompt + Tabbed Inspector */}
               <div className="lg:col-span-8 space-y-6">
-                <div>
+                <div className="dialog-stagger-stage">
                   <VideoStage video={activeVideo} mode="detail" />
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-scale-sm text-[var(--ink-body)]">
-                      {activeVideo.title}
-                    </p>
+                    <p className="text-scale-sm text-[var(--ink-body)]">{activeVideo.title}</p>
                     {skill.videos.length > 1 && (
                       <div className="flex items-center gap-2">
                         {skill.videos.map((v, i) => (
@@ -184,7 +276,7 @@ export function SkillDetailDialog({
                 </div>
 
                 {/* Exact Prompt box that generated this video output */}
-                <div className="bg-[var(--bg-surface)] border border-[var(--line-subtle)] p-4 sm:p-5">
+                <div className="dialog-stagger-prompt bg-[var(--bg-surface)] border border-[var(--line-subtle)] p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-4">
                     <p className="text-scale-sm font-medium text-[var(--ink-primary)]">
                       Prompt mẫu đã dùng để tạo video này
@@ -216,7 +308,7 @@ export function SkillDetailDialog({
                 </div>
 
                 {/* Accessible Tablist */}
-                <div>
+                <div className="dialog-stagger-tabs">
                   <div
                     role="tablist"
                     aria-label="Thông tin chi tiết gói Skill"
@@ -227,6 +319,9 @@ export function SkillDetailDialog({
                       return (
                         <button
                           key={tab.id}
+                          ref={(el) => {
+                            tabButtonRefs.current[idx] = el
+                          }}
                           id={`detail-tab-${tab.id}`}
                           type="button"
                           role="tab"
@@ -234,14 +329,24 @@ export function SkillDetailDialog({
                           tabIndex={selected ? 0 : -1}
                           onClick={() => setActiveTab(tab.id)}
                           onKeyDown={(e) => {
+                            let nextIdx: number | null = null
                             if (e.key === 'ArrowRight') {
                               e.preventDefault()
-                              setActiveTab(tabs[(idx + 1) % tabs.length].id)
+                              nextIdx = (idx + 1) % tabs.length
                             } else if (e.key === 'ArrowLeft') {
                               e.preventDefault()
-                              setActiveTab(
-                                tabs[(idx - 1 + tabs.length) % tabs.length].id,
-                              )
+                              nextIdx = (idx - 1 + tabs.length) % tabs.length
+                            } else if (e.key === 'Home') {
+                              e.preventDefault()
+                              nextIdx = 0
+                            } else if (e.key === 'End') {
+                              e.preventDefault()
+                              nextIdx = tabs.length - 1
+                            }
+
+                            if (nextIdx !== null) {
+                              setActiveTab(tabs[nextIdx].id)
+                              tabButtonRefs.current[nextIdx]?.focus()
                             }
                           }}
                           className="editorial-tab flex-none pb-3 text-scale-sm font-medium whitespace-nowrap cursor-pointer"
@@ -252,15 +357,17 @@ export function SkillDetailDialog({
                     })}
                   </div>
 
-                  {/* Tab panels using hidden="until-found" with inner wrapper styling */}
+                  {/* Tab panels using hidden="until-found" with inner wrapper animated on tab change */}
                   <div
                     ref={overviewPanelRef}
                     role="tabpanel"
                     aria-labelledby="detail-tab-overview"
                     tabIndex={activeTab === 'overview' ? 0 : undefined}
-                    hidden={activeTab !== 'overview' ? ('until-found' as unknown as boolean) : false}
+                    hidden={
+                      activeTab !== 'overview' ? ('until-found' as unknown as boolean) : false
+                    }
                   >
-                    <div className="pt-6 space-y-6">
+                    <div ref={overviewInnerRef} className="pt-6 space-y-6">
                       <p className="text-scale-body text-[var(--ink-body)] max-w-[65ch]">
                         {skill.description}
                       </p>
@@ -294,9 +401,11 @@ export function SkillDetailDialog({
                     role="tabpanel"
                     aria-labelledby="detail-tab-package"
                     tabIndex={activeTab === 'package' ? 0 : undefined}
-                    hidden={activeTab !== 'package' ? ('until-found' as unknown as boolean) : false}
+                    hidden={
+                      activeTab !== 'package' ? ('until-found' as unknown as boolean) : false
+                    }
                   >
-                    <div className="pt-6 space-y-5">
+                    <div ref={packageInnerRef} className="pt-6 space-y-5">
                       <div className="bg-[var(--bg-surface)] border border-[var(--line-subtle)] p-4">
                         <div className="flex items-center gap-2 text-scale-sm font-medium text-[var(--ink-primary)]">
                           <FolderTree className="h-4 w-4 text-[var(--ink-muted)]" />
@@ -348,7 +457,7 @@ export function SkillDetailDialog({
               </div>
 
               {/* Right sticky download & metadata column */}
-              <aside className="lg:col-span-4 space-y-6">
+              <aside className="dialog-stagger-aside lg:col-span-4 space-y-6">
                 <div className="lg:sticky lg:top-6 space-y-6 bg-[var(--bg-surface)] border border-[var(--line-subtle)] p-5 sm:p-6">
                   <div>
                     <a
@@ -362,8 +471,9 @@ export function SkillDetailDialog({
                     </a>
 
                     <p className="mt-2.5 text-center text-scale-sm tabular-nums text-[var(--ink-muted)]">
-                      {skill.packageMeta.zipFilename} · {formatBytes(skill.packageMeta.fileSizeBytes)} ·{' '}
-                      {skill.packageMeta.fileCount} tệp
+                      {skill.packageMeta.zipFilename} ·{' '}
+                      {formatBytes(skill.packageMeta.fileSizeBytes)} · {skill.packageMeta.fileCount}{' '}
+                      tệp
                     </p>
                   </div>
 
@@ -374,20 +484,14 @@ export function SkillDetailDialog({
                       aria-pressed={isSaved}
                       className="inline-flex items-center gap-2 text-scale-sm text-[var(--ink-body)] transition-colors duration-150 hover:text-[var(--ink-primary)] cursor-pointer"
                     >
-                      <Bookmark
-                        className="h-4 w-4"
-                        fill={isSaved ? 'currentColor' : 'none'}
-                      />
+                      <Bookmark className="h-4 w-4" fill={isSaved ? 'currentColor' : 'none'} />
                       <span>{isSaved ? 'Đã lưu' : 'Lưu dùng sau'}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() =>
-                        copyText(
-                          'share',
-                          `${window.location.origin}/skills/${skill.slug}/`,
-                        )
+                        copyText('share', `${window.location.origin}/skills/${skill.slug}/`)
                       }
                       className="inline-flex items-center gap-2 text-scale-sm text-[var(--ink-body)] transition-colors duration-150 hover:text-[var(--ink-primary)] cursor-pointer"
                     >

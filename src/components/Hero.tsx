@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { EASE_EDITORIAL, gsap, useGSAP } from '../lib/gsap'
 
 interface SkillWordmarkProps {
   variant: 'solid' | 'outline'
@@ -68,7 +69,7 @@ function SkillWordmarkSvg({
         stroke={isSolid ? 'none' : '#EAE0CC'}
         strokeWidth={isSolid ? undefined : '1.65'}
         vectorEffect={isSolid ? undefined : 'non-scaling-stroke'}
-        className={isSolid ? undefined : 'hero-stroke-draw'}
+        className={isSolid ? undefined : 'hero-outline-text'}
       >
         THĂNG IT
       </text>
@@ -79,7 +80,7 @@ function SkillWordmarkSvg({
         strokeWidth={isSolid ? undefined : '1.65'}
         vectorEffect={isSolid ? undefined : 'non-scaling-stroke'}
         strokeLinejoin="miter"
-        className={isSolid ? undefined : 'hero-stroke-draw'}
+        className={isSolid ? undefined : 'hero-outline-acute'}
       />
     </svg>
   )
@@ -87,123 +88,378 @@ function SkillWordmarkSvg({
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement | null>(null)
+  const haloScrollRef = useRef<HTMLDivElement | null>(null)
+  const haloEnterRef = useRef<HTMLDivElement | null>(null)
+  const solidScrollRef = useRef<HTMLDivElement | null>(null)
+  const solidPointerRef = useRef<HTMLDivElement | null>(null)
+  const solidEnterRef = useRef<HTMLDivElement | null>(null)
+  const portraitScrollRef = useRef<HTMLDivElement | null>(null)
+  const portraitPointerRef = useRef<HTMLDivElement | null>(null)
+  const portraitEnterRef = useRef<HTMLDivElement | null>(null)
+  const outlineScrollRef = useRef<HTMLDivElement | null>(null)
+  const outlinePointerRef = useRef<HTMLDivElement | null>(null)
+  const outlineEnterRef = useRef<HTMLDivElement | null>(null)
+  const metaEnterRef = useRef<HTMLDivElement | null>(null)
+
   const [acuteAnchor, setAcuteAnchor] = useState({ x: 510, y: 92 })
 
-  // Smooth damped 2.5D pointer parallax between the wordmark plane and portrait plane (desktop pointer only)
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (!window.matchMedia('(pointer: fine)').matches) return
+  useGSAP(
+    () => {
+      const section = sectionRef.current
+      if (!section) return
 
-    let targetX = 0
-    let targetY = 0
-    let currentX = 0
-    let currentY = 0
-    let rafId = 0
+      const mm = gsap.matchMedia()
 
-    const animate = () => {
-      currentX += (targetX - currentX) * 0.085
-      currentY += (targetY - currentY) * 0.085
+      // 1. Editorial entrance choreography (all viewports when reduced motion is not requested)
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const haloEnter = haloEnterRef.current
+        const solidEnter = solidEnterRef.current
+        const outlineEnter = outlineEnterRef.current
+        const portraitEnter = portraitEnterRef.current
+        const metaEnter = metaEnterRef.current
+        const outlineText = section.querySelector<SVGTextElement>('.hero-outline-text')
+        const outlineAcute = section.querySelector<SVGPathElement>('.hero-outline-acute')
 
-      // Wordmark moves subtly opposite to portrait to create genuine 2.5D depth separation
-      section.style.setProperty('--px-text-x', `${(currentX * -14).toFixed(2)}px`)
-      section.style.setProperty('--px-text-y', `${(currentY * -8).toFixed(2)}px`)
-      section.style.setProperty('--px-img-x', `${(currentX * 18).toFixed(2)}px`)
-      section.style.setProperty('--px-img-y', `${(currentY * 8).toFixed(2)}px`)
+        const introTl = gsap.timeline({
+          defaults: { ease: EASE_EDITORIAL },
+        })
 
-      if (Math.abs(targetX - currentX) > 0.002 || Math.abs(targetY - currentY) > 0.002) {
-        rafId = window.requestAnimationFrame(animate)
-      } else {
-        rafId = 0
+        if (haloEnter) {
+          introTl.fromTo(
+            haloEnter,
+            { scale: 0.82, autoAlpha: 0 },
+            { scale: 1, autoAlpha: 1, duration: 1.05, ease: 'power2.out' },
+            0.08,
+          )
+        }
+
+        if (solidEnter && outlineEnter) {
+          introTl.fromTo(
+            [solidEnter, outlineEnter],
+            {
+              y: 34,
+              scale: 0.975,
+              autoAlpha: 0,
+              clipPath: 'inset(0% 0% 100% 0%)',
+            },
+            {
+              y: 0,
+              scale: 1,
+              autoAlpha: 1,
+              clipPath: 'inset(-24% -6% -12% -6%)',
+              duration: 0.85,
+              clearProps: 'clipPath',
+            },
+            0,
+          )
+        }
+
+        if (portraitEnter) {
+          introTl.fromTo(
+            portraitEnter,
+            { y: 46, scale: 1.03, autoAlpha: 0 },
+            { y: 0, scale: 1, autoAlpha: 1, duration: 0.96 },
+            0.14,
+          )
+        }
+
+        if (outlineText) {
+          introTl.fromTo(
+            outlineText,
+            { strokeDasharray: 2200, strokeDashoffset: 2200 },
+            {
+              strokeDashoffset: 0,
+              duration: 1.15,
+              ease: 'power2.out',
+              clearProps: 'strokeDasharray,strokeDashoffset',
+            },
+            0.32,
+          )
+        }
+
+        if (outlineAcute) {
+          introTl.fromTo(
+            outlineAcute,
+            { drawSVG: '0% 0%' },
+            {
+              drawSVG: '0% 100%',
+              duration: 0.72,
+              ease: 'power2.out',
+              clearProps: 'strokeDasharray,strokeDashoffset',
+            },
+            0.62,
+          )
+        }
+
+        if (metaEnter) {
+          introTl.fromTo(
+            metaEnter,
+            { y: 14, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.65, ease: 'power2.out' },
+            0.55,
+          )
+        }
+      })
+
+      // 2. Pointer 2.5D/3D depth parallax & subtle perspective tilt (fine pointer, non-reduced-motion)
+      mm.add('(prefers-reduced-motion: no-preference) and (pointer: fine)', () => {
+        const solidPointer = solidPointerRef.current
+        const outlinePointer = outlinePointerRef.current
+        const portraitPointer = portraitPointerRef.current
+        if (!solidPointer || !outlinePointer || !portraitPointer) return
+
+        gsap.set([solidPointer, outlinePointer, portraitPointer], {
+          transformPerspective: 1400,
+          transformOrigin: '50% 50%',
+        })
+
+        const quickOpts = {
+          duration: 0.7,
+          ease: EASE_EDITORIAL,
+          overwrite: 'auto' as const,
+        }
+
+        const solidXTo = gsap.quickTo(solidPointer, 'x', quickOpts)
+        const solidYTo = gsap.quickTo(solidPointer, 'y', quickOpts)
+        const solidRotXTo = gsap.quickTo(solidPointer, 'rotationX', quickOpts)
+        const solidRotYTo = gsap.quickTo(solidPointer, 'rotationY', quickOpts)
+
+        const outlineXTo = gsap.quickTo(outlinePointer, 'x', quickOpts)
+        const outlineYTo = gsap.quickTo(outlinePointer, 'y', quickOpts)
+        const outlineRotXTo = gsap.quickTo(outlinePointer, 'rotationX', quickOpts)
+        const outlineRotYTo = gsap.quickTo(outlinePointer, 'rotationY', quickOpts)
+
+        const portraitXTo = gsap.quickTo(portraitPointer, 'x', quickOpts)
+        const portraitYTo = gsap.quickTo(portraitPointer, 'y', quickOpts)
+        const portraitRotXTo = gsap.quickTo(portraitPointer, 'rotationX', quickOpts)
+        const portraitRotYTo = gsap.quickTo(portraitPointer, 'rotationY', quickOpts)
+
+        const onPointerMove = (e: PointerEvent) => {
+          if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') {
+            return
+          }
+          const rect = section.getBoundingClientRect()
+          if (rect.width === 0 || rect.height === 0) return
+
+          const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2))
+          const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2))
+
+          // Wordmark plane shifts opposite to portrait with subtle 3D editorial tilt
+          const wx = nx * -14
+          const wy = ny * -8
+          const wRotX = ny * 2.4
+          const wRotY = nx * -3.2
+
+          solidXTo(wx)
+          solidYTo(wy)
+          solidRotXTo(wRotX)
+          solidRotYTo(wRotY)
+
+          outlineXTo(wx)
+          outlineYTo(wy)
+          outlineRotXTo(wRotX)
+          outlineRotYTo(wRotY)
+
+          // Portrait plane counters wordmark motion for 3D depth separation
+          portraitXTo(nx * 18)
+          portraitYTo(ny * 8)
+          portraitRotXTo(ny * -2.2)
+          portraitRotYTo(nx * 3.8)
+        }
+
+        const onPointerLeave = () => {
+          solidXTo(0)
+          solidYTo(0)
+          solidRotXTo(0)
+          solidRotYTo(0)
+
+          outlineXTo(0)
+          outlineYTo(0)
+          outlineRotXTo(0)
+          outlineRotYTo(0)
+
+          portraitXTo(0)
+          portraitYTo(0)
+          portraitRotXTo(0)
+          portraitRotYTo(0)
+        }
+
+        section.addEventListener('pointermove', onPointerMove, { passive: true })
+        section.addEventListener('pointerleave', onPointerLeave, { passive: true })
+        section.addEventListener('pointercancel', onPointerLeave, { passive: true })
+
+        return () => {
+          section.removeEventListener('pointermove', onPointerMove)
+          section.removeEventListener('pointerleave', onPointerLeave)
+          section.removeEventListener('pointercancel', onPointerLeave)
+        }
+      })
+
+      // 3. Scroll-Driven 3D Camera Push-In (desktop >= 1024px, non-reduced-motion only)
+      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', () => {
+        const solidScroll = solidScrollRef.current
+        const portraitScroll = portraitScrollRef.current
+        const outlineScroll = outlineScrollRef.current
+        const haloScroll = haloScrollRef.current
+        if (!solidScroll || !portraitScroll || !outlineScroll || !haloScroll) return
+
+        gsap.set([solidScroll, outlineScroll], { transformOrigin: '50% 50%' })
+        gsap.set(portraitScroll, { transformOrigin: '50% 78%' })
+        gsap.set(haloScroll, { opacity: 0.65, scale: 1 })
+
+        const pushTl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: '+=85%',
+            pin: true,
+            pinSpacing: true,
+            scrub: 1,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        })
+
+        // Layer 1: Solid wordmark recedes deeper into the studio backdrop
+        pushTl.to(
+          solidScroll,
+          {
+            scale: 0.86,
+            y: -40,
+            opacity: 0.25,
+            duration: 1,
+          },
+          0,
+        )
+
+        // Layer 2: Studio portrait subtly pushes forward
+        pushTl.to(
+          portraitScroll,
+          {
+            scale: 1.08,
+            y: 18,
+            duration: 1,
+          },
+          0,
+        )
+
+        // Layer 3: Hollow outline expands forward past the camera lens
+        pushTl.to(
+          outlineScroll,
+          {
+            scale: 1.55,
+            autoAlpha: 0,
+            duration: 0.92,
+            ease: 'power1.in',
+          },
+          0,
+        )
+
+        // Ambient studio halo intensifies softly at mid push-in then fades as stage releases
+        pushTl
+          .to(
+            haloScroll,
+            {
+              scale: 1.24,
+              opacity: 1,
+              duration: 0.45,
+              ease: 'power1.out',
+            },
+            0,
+          )
+          .to(
+            haloScroll,
+            {
+              scale: 1.38,
+              opacity: 0,
+              duration: 0.55,
+              ease: 'power1.in',
+            },
+            0.45,
+          )
+      })
+
+      return () => {
+        mm.revert()
       }
-    }
-
-    const startLoop = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(animate)
-    }
-
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = section.getBoundingClientRect()
-      if (rect.width === 0 || rect.height === 0) return
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2
-      targetX = Math.max(-1, Math.min(1, nx))
-      targetY = Math.max(-1, Math.min(1, ny))
-      startLoop()
-    }
-
-    const onPointerLeave = () => {
-      targetX = 0
-      targetY = 0
-      startLoop()
-    }
-
-    section.addEventListener('pointermove', onPointerMove, { passive: true })
-    section.addEventListener('pointerleave', onPointerLeave)
-
-    return () => {
-      section.removeEventListener('pointermove', onPointerMove)
-      section.removeEventListener('pointerleave', onPointerLeave)
-      if (rafId) window.cancelAnimationFrame(rafId)
-    }
-  }, [])
+    },
+    { scope: sectionRef },
+  )
 
   return (
     <section
       ref={sectionRef}
       id="top"
-      className="hero-stage hero-parallax-root relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden"
+      className="hero-stage relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden"
     >
       <h1 className="sr-only">
         THẮNG IT · Kho AI Skill làm video tự động miễn phí cho Antigravity, Claude Code, Cursor và Codex
       </h1>
 
-      {/* Ambient studio halo behind portrait on entrance */}
-      <div
-        aria-hidden="true"
-        className="hero-enter-glow pointer-events-none absolute left-1/2 top-[48%] z-0 h-[56svh] w-[56svh] max-h-[540px] max-w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(234,224,204,0.09)_0%,rgba(234,224,204,0)_68%)]"
-      />
-
-      {/* Layer 1: Solid cream monumental THẮNG IT behind portrait */}
-      <div
-        className="hero-parallax-wordmark pointer-events-none absolute inset-x-0 top-[60%] sm:top-[49%] z-10 flex -translate-y-1/2 justify-center px-3 sm:px-8"
-        aria-hidden="true"
-      >
-        <div className="hero-depth-wordmark w-[95vw] max-w-[1320px]">
-          <div className="hero-enter-solid">
-            <SkillWordmarkSvg
-              variant="solid"
-              acuteAnchor={acuteAnchor}
-              onMeasureAnchor={setAcuteAnchor}
+      {/* 3D Perspective Stage holding all depth layers */}
+      <div className="perspective-stage pointer-events-none absolute inset-0">
+        {/* Ambient studio halo behind portrait */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-[48%] z-0 -translate-x-1/2 -translate-y-1/2"
+        >
+          <div ref={haloScrollRef} className="opacity-[0.65] will-change-transform">
+            <div
+              ref={haloEnterRef}
+              className="h-[56svh] w-[56svh] max-h-[540px] max-w-[540px] rounded-full bg-[radial-gradient(circle,rgba(234,224,204,0.14)_0%,rgba(212,163,89,0.05)_36%,rgba(234,224,204,0)_70%)]"
             />
           </div>
         </div>
-      </div>
 
-      {/* Layer 2: Center transparent studio cutout portrait anchored to bottom */}
-      <div className="hero-parallax-portrait pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center">
-        <div className="hero-depth-portrait flex justify-center">
-          <img
-            src="/images/thang-portrait.png"
-            alt="Chân dung ThangHocIT"
-            width={1281}
-            height={1404}
-            fetchPriority="high"
-            decoding="async"
-            className="hero-enter-portrait h-[62svh] sm:h-[80svh] lg:h-[88svh] max-h-[840px] w-auto max-w-none sm:max-w-[94vw] object-contain object-bottom drop-shadow-[0_24px_48px_rgba(0,0,0,0.65)]"
-          />
+        {/* Layer 1: Solid cream monumental THẮNG IT behind portrait */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-[60%] sm:top-[49%] z-10 flex -translate-y-1/2 justify-center px-3 sm:px-8"
+          aria-hidden="true"
+        >
+          <div ref={solidScrollRef} className="w-[95vw] max-w-[1320px] will-change-transform">
+            <div ref={solidPointerRef} className="will-change-transform">
+              <div ref={solidEnterRef}>
+                <SkillWordmarkSvg
+                  variant="solid"
+                  acuteAnchor={acuteAnchor}
+                  onMeasureAnchor={setAcuteAnchor}
+                />
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Layer 3: Identical hollow stroke THẮNG IT slicing cleanly across portrait */}
-      <div
-        className="hero-parallax-wordmark pointer-events-none absolute inset-x-0 top-[60%] sm:top-[49%] z-30 flex -translate-y-1/2 justify-center px-3 sm:px-8"
-        aria-hidden="true"
-      >
-        <div className="hero-depth-wordmark w-[95vw] max-w-[1320px]">
-          <div className="hero-enter-outline">
-            <SkillWordmarkSvg variant="outline" acuteAnchor={acuteAnchor} />
+        {/* Layer 2: Center transparent studio cutout portrait anchored to bottom */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center">
+          <div ref={portraitScrollRef} className="flex justify-center will-change-transform">
+            <div ref={portraitPointerRef} className="flex justify-center will-change-transform">
+              <div ref={portraitEnterRef} className="flex justify-center">
+                <img
+                  src="/images/thang-portrait.png"
+                  alt="Chân dung ThangHocIT"
+                  width={1281}
+                  height={1404}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="h-[62svh] sm:h-[80svh] lg:h-[88svh] max-h-[840px] w-auto max-w-none sm:max-w-[94vw] object-contain object-bottom drop-shadow-[0_24px_48px_rgba(0,0,0,0.65)]"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Layer 3: Identical hollow stroke THẮNG IT slicing cleanly across portrait */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-[60%] sm:top-[49%] z-30 flex -translate-y-1/2 justify-center px-3 sm:px-8"
+          aria-hidden="true"
+        >
+          <div ref={outlineScrollRef} className="w-[95vw] max-w-[1320px] will-change-transform">
+            <div ref={outlinePointerRef} className="will-change-transform">
+              <div ref={outlineEnterRef}>
+                <SkillWordmarkSvg variant="outline" acuteAnchor={acuteAnchor} />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -215,7 +471,10 @@ export function Hero() {
       />
 
       {/* Editorial 4-corner bottom horizon bar matching reference layout */}
-      <div className="hero-enter-meta relative z-40 mx-auto flex w-full max-w-[1400px] flex-wrap items-end justify-between gap-x-6 gap-y-2 px-5 pb-7 pt-4 sm:px-8 sm:pb-9 lg:px-12">
+      <div
+        ref={metaEnterRef}
+        className="relative z-40 mx-auto flex w-full max-w-[1400px] flex-wrap items-end justify-between gap-x-6 gap-y-2 px-5 pb-7 pt-4 sm:px-8 sm:pb-9 lg:px-12"
+      >
         <p className="text-scale-sm font-medium text-[var(--ink-primary)]">
           Thắng Học IT
         </p>

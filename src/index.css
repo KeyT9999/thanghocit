@@ -76,91 +76,76 @@
     var(--bg-canvas);
 }
 
-/* Editorial Hero Opening Choreography (opt-in only when no-preference) */
+/* 3D Perspective Stage & Editorial Card Tilt (GSAP-driven, Dark Studio Editorial palette) */
+.perspective-stage {
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+}
+
+.card-3d-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  --mx: 50%;
+  --my: 50%;
+  --sheen-opacity: 0;
+}
+
+.card-3d-tilt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 20;
+  opacity: var(--sheen-opacity, 0);
+  background: radial-gradient(
+    560px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(234, 224, 204, 0.13) 0%,
+    rgba(212, 163, 89, 0.075) 28%,
+    rgba(20, 20, 20, 0) 64%
+  );
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Thin 1px scroll-progress hairline for Navbar (scaled via GSAP transform scaleX) */
+.nav-scroll-progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 1px;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(
+    90deg,
+    rgba(212, 163, 89, 0.45) 0%,
+    var(--accent-gold) 58%,
+    var(--ink-primary) 100%
+  );
+  will-change: transform;
+}
+
+/* Generous vertical bleed for SplitText masked lines so Vietnamese diacritics (Ắ, Ầ, Ễ) never clip */
+.split-mask-safe {
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-3d-tilt,
+  .nav-scroll-progress {
+    will-change: auto;
+  }
+
+  .card-3d-tilt::after {
+    display: none;
+  }
+}
+
+/* Fallback subtle reveal for non-GSAP elements (opt-in only when no-preference) */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-enter-solid {
-    animation: hero-wordmark-rise 820ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .hero-enter-portrait {
-    animation: hero-portrait-rise 960ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
-  }
-
-  .hero-enter-outline {
-    animation: hero-wordmark-rise 820ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .hero-stroke-draw {
-    stroke-dasharray: 2200;
-    stroke-dashoffset: 2200;
-    animation: hero-outline-trace 1150ms cubic-bezier(0.22, 1, 0.36, 1) 360ms forwards;
-  }
-
-  .hero-enter-glow {
-    animation: hero-glow-bloom 1100ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
-  }
-
-  .hero-enter-meta {
-    animation: hero-meta-fade 640ms cubic-bezier(0.22, 1, 0.36, 1) 560ms both;
-  }
-
-  @keyframes hero-wordmark-rise {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 34px, 0) scale(0.975);
-      clip-path: inset(0 0 100% 0);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-      clip-path: inset(-24% -6% -12% -6%);
-    }
-  }
-
-  @keyframes hero-portrait-rise {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 44px, 0) scale(1.03);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-  }
-
-  @keyframes hero-outline-trace {
-    from {
-      stroke-dashoffset: 2200;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes hero-glow-bloom {
-    from {
-      opacity: 0;
-      transform: scale(0.84);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes hero-meta-fade {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 12px, 0);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-  }
-
-  /* Subtle reveal for below-the-fold editorial content */
-  .reveal-item {
+  .reveal-item:not(.card-3d-tilt):not([data-gsap]) {
     opacity: 0;
     transform: translate3d(0, 22px, 0);
     transition:
@@ -168,59 +153,9 @@
       transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .reveal-item.is-visible {
+  .reveal-item:not(.card-3d-tilt):not([data-gsap]).is-visible {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-  }
-}
-
-/* Smooth GPU-composited pointer parallax layers (driven via CSS vars on rAF) */
-.hero-depth-wordmark {
-  transform: translate3d(var(--px-text-x, 0px), var(--px-text-y, 0px), 0);
-  will-change: transform;
-}
-
-.hero-depth-portrait {
-  transform: translate3d(var(--px-img-x, 0px), var(--px-img-y, 0px), 0);
-  will-change: transform;
-}
-
-/* Scroll-driven subtle depth parallax on hero layers (progressive enhancement) */
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .hero-parallax-root {
-      view-timeline: --hero-view block;
-    }
-
-    .hero-parallax-wordmark {
-      animation: hero-wordmark-drift linear both;
-      animation-timeline: --hero-view;
-      animation-range: exit 0% exit 100%;
-    }
-
-    .hero-parallax-portrait {
-      animation: hero-portrait-drift linear both;
-      animation-timeline: --hero-view;
-      animation-range: exit 0% exit 100%;
-    }
-
-    @keyframes hero-wordmark-drift {
-      from {
-        transform: translateY(0px);
-      }
-      to {
-        transform: translateY(88px);
-      }
-    }
-
-    @keyframes hero-portrait-drift {
-      from {
-        transform: translateY(0px);
-      }
-      to {
-        transform: translateY(30px);
-      }
-    }
   }
 }
 

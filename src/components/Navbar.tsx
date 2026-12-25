@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { gsap, prefersReducedMotion, ScrollTrigger, useGSAP } from '../lib/gsap'
 
 interface NavbarProps {
   savedCount: number
@@ -17,6 +18,8 @@ export function Navbar({
   onOpenSearch,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false)
+  const headerRef = useRef<HTMLElement | null>(null)
+  const progressRef = useRef<HTMLDivElement | null>(null)
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -31,7 +34,48 @@ export function Navbar({
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  }, [location.pathname])
+
+  // Refined 1px bottom scroll-progress hairline driven via GSAP quickTo (auto-cleaned on route change & unmount)
+  useGSAP(
+    () => {
+      const bar = progressRef.current
+      if (!bar) return
+
+      const reduced = prefersReducedMotion()
+      gsap.set(bar, { scaleX: 0, transformOrigin: 'left center' })
+
+      const scaleXTo = reduced
+        ? (value: number) => gsap.set(bar, { scaleX: value })
+        : gsap.quickTo(bar, 'scaleX', {
+            duration: 0.2,
+            ease: 'power2.out',
+            overwrite: 'auto',
+          })
+
+      const syncProgress = () => {
+        const maxScroll = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight,
+        )
+        const progress =
+          maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0
+        scaleXTo(progress)
+      }
+
+      syncProgress()
+      window.addEventListener('scroll', syncProgress, { passive: true })
+      window.addEventListener('resize', syncProgress, { passive: true })
+      ScrollTrigger.addEventListener('refresh', syncProgress)
+
+      return () => {
+        window.removeEventListener('scroll', syncProgress)
+        window.removeEventListener('resize', syncProgress)
+        ScrollTrigger.removeEventListener('refresh', syncProgress)
+      }
+    },
+    { scope: headerRef, dependencies: [location.pathname], revertOnUpdate: true },
+  )
 
   const handleGoToSkills = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (isHome) {
@@ -58,6 +102,7 @@ export function Navbar({
 
   return (
     <header
+      ref={headerRef}
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
         scrolled
           ? 'nav-scrolled border-b border-[var(--line-subtle)]'
@@ -162,6 +207,9 @@ export function Navbar({
           )}
         </div>
       </nav>
+
+      {/* 1px warm gold-to-cream scroll progress hairline */}
+      <div ref={progressRef} aria-hidden="true" className="nav-scroll-progress" />
     </header>
   )
 }
