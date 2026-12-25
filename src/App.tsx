@@ -32,7 +32,7 @@ export default function App() {
 
   const DEFAULT_TITLE = `THẮNG IT · Kho ${SKILLS.length} AI Skill làm video tự động miễn phí`
   const DEFAULT_DESC =
-    `Kho ${SKILLS.length} AI Skill đóng gói sẵn dạng ZIP miễn phí cho Antigravity, Claude Code, Cursor và Codex. Xem video kết quả 9:16 thực tế và kiểm tra SKILL.md trước khi tải.`
+    `Kho ${SKILLS.length} AI Skill đóng gói sẵn dạng ZIP miễn phí cho Antigravity, Claude Code, Cursor và Codex. Xem video kết quả thực tế (9:16 và 16:9) và kiểm tra SKILL.md trước khi tải.`
 
   // Sync page title & description dynamically when viewing a skill dialog
   useEffect(() => {

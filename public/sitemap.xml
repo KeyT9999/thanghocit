@@ -6,7 +6,7 @@
 >
   <url>
     <loc>https://thanghocit.id.vn/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -325,6 +325,27 @@
       <video:content_loc>https://thanghocit.id.vn/videos/Video15-stickman-diorama-story-master.mp4</video:content_loc>
       <video:duration>25</video:duration>
       <video:publication_date>2026-12-20T00:00:00+07:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+      <video:requires_subscription>no</video:requires_subscription>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://thanghocit.id.vn/skills/ke-chuyen-ma/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://thanghocit.id.vn/videos/bay-dong-xu-60s.webp</image:loc>
+      <image:title>Kể Chuyện Ma</image:title>
+      <image:caption>Viết và dựng video kể chuyện ma, kinh dị suy luận tiếng Việt ngang 1920×1080 (16:9, 30fps) kiểu hoạt hình 2D phẳng với luật cấm, giọng đọc trầm, nền rợn, hiệu ứng âm thanh và phụ đề.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://thanghocit.id.vn/videos/bay-dong-xu-60s.webp</video:thumbnail_loc>
+      <video:title>Output thực tế (1920×1080 · 30fps · 60s đầu): Bảy đồng xu — Chuyện ma sông nước</video:title>
+      <video:description>Viết và dựng video kể chuyện ma, kinh dị suy luận tiếng Việt ngang 1920×1080 (16:9, 30fps) kiểu hoạt hình 2D phẳng với luật cấm, giọng đọc trầm, nền rợn, hiệu ứng âm thanh và phụ đề.</video:description>
+      <video:content_loc>https://thanghocit.id.vn/videos/bay-dong-xu-60s.mp4</video:content_loc>
+      <video:duration>60</video:duration>
+      <video:publication_date>2026-12-25T00:00:00+07:00</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
       <video:requires_subscription>no</video:requires_subscription>
     </video:video>

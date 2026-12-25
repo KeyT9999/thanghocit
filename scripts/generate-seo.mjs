@@ -143,7 +143,7 @@ function buildHomeJsonLd(SKILLS, AGENT_META) {
         url: `${SITE_URL}/`,
         name: `THẮNG IT · Kho ${SKILLS.length} AI Skill làm video tự động miễn phí`,
         description:
-          'Tổng hợp các AI Skill sản xuất video dọc 9:16 miễn phí, xem video output thực tế và kiểm tra cấu trúc SKILL.md trước khi tải ZIP.',
+          'Tổng hợp các AI Skill sản xuất video miễn phí (9:16 và 16:9), xem video output thực tế và kiểm tra cấu trúc SKILL.md trước khi tải ZIP.',
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: { '@id': `${SITE_URL}/#person` },
         inLanguage: 'vi',
@@ -170,7 +170,7 @@ function buildHomeStaticFallback(SKILLS) {
   return `<noscript>
       <div style="max-width:960px;margin:0 auto;padding:40px 20px;font-family:system-ui,sans-serif;color:#EAE0CC;background:#141414">
         <h1>THẮNG IT · Kho ${SKILLS.length} AI Skill làm video tự động miễn phí</h1>
-        <p>Kho AI Skill đóng gói sẵn dạng ZIP cho Antigravity, Claude Code, Cursor và Codex. Xem video kết quả 9:16 thực tế và kiểm tra SKILL.md trước khi tải.</p>
+        <p>Kho AI Skill đóng gói sẵn dạng ZIP cho Antigravity, Claude Code, Cursor và Codex. Xem video kết quả thực tế (9:16 và 16:9) và kiểm tra SKILL.md trước khi tải.</p>
         <ul>${items}</ul>
         <p><a href="https://www.tiktok.com/@thang.hocit" style="color:#EAE0CC">TikTok @thang.hocit</a></p>
       </div>
@@ -234,6 +234,7 @@ ${skillEntries}
 
 function renderSkillLandingHtml(skill, allSkills, AGENT_META) {
   const video = skill.videos[0]
+  const isHorizontal = video.aspectRatio === '16:9'
   const pageUrl = `${SITE_URL}/skills/${skill.slug}/`
   const title = `${skill.title} — AI Skill miễn phí | THẮNG IT`
   const desc = skill.tagline.length > 158 ? `${skill.tagline.slice(0, 155)}...` : skill.tagline
@@ -373,7 +374,7 @@ function renderSkillLandingHtml(skill, allSkills, AGENT_META) {
       .grid { display: grid; grid-template-columns: 1fr; gap: 36px; align-items: start; }
       @media (min-width: 960px) { .grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
       .video-box { background: var(--inset); border: 1px solid var(--line); padding: 18px; display: flex; justify-content: center; }
-      video { max-height: 560px; width: auto; max-width: 100%; aspect-ratio: 9/16; background: #000; border: 1px solid var(--line); }
+      video { max-height: 560px; width: ${isHorizontal ? '100%' : 'auto'}; max-width: 100%; aspect-ratio: ${isHorizontal ? '16/9' : '9/16'}; background: #000; border: 1px solid var(--line); }
       .card { background: var(--surface); border: 1px solid var(--line); padding: 24px; }
       .cta { display: inline-flex; width: 100%; justify-content: center; align-items: center; padding: 14px 20px; background: var(--ink); color: #141414; font-weight: 600; font-size: 0.95rem; text-decoration: none; }
       .cta:hover { opacity: 0.9; }
@@ -388,7 +389,7 @@ function renderSkillLandingHtml(skill, allSkills, AGENT_META) {
       .related { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-top: 16px; }
       .rel-card { border: 1px solid var(--line); background: var(--surface); padding: 14px; text-decoration: none; display: block; }
       .rel-card:hover { border-color: rgba(234,224,204,0.4); }
-      .rel-card img { width: 100%; aspect-ratio: 9/16; object-fit: cover; max-height: 220px; background: var(--inset); display: block; margin-bottom: 10px; }
+      .rel-card img { width: 100%; height: 180px; object-fit: contain; background: var(--inset); display: block; margin-bottom: 10px; }
       .rel-title { color: var(--ink); font-weight: 600; font-size: 0.95rem; }
       footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: 0.875rem; }
     </style>
@@ -472,7 +473,7 @@ function renderSkillLandingHtml(skill, allSkills, AGENT_META) {
           ${fallbackRelated
             .map(
               (r) => `<a class="rel-card" href="/skills/${escapeHtml(r.slug)}/">
-                <img src="${escapeHtml(r.videos[0].posterUrl)}" alt="${escapeHtml(r.title)}" loading="lazy" />
+                <img src="${escapeHtml(r.videos[0].posterUrl)}" alt="${escapeHtml(r.title)}" loading="lazy" style="object-position: ${r.videos[0].aspectRatio === '16:9' ? 'center' : 'top'}" />
                 <div class="rel-title">${escapeHtml(r.title)}</div>
                 <div style="font-size:0.85rem;color:var(--muted);margin-top:4px">${escapeHtml(r.categoryLabel)} · ${escapeHtml(r.packageMeta.version)}</div>
               </a>`,
@@ -539,7 +540,7 @@ async function run() {
   }
 
   console.log(
-    `SEO ready for ${SITE_URL}: sitemap.xml (16 URLs), JSON-LD @graph, and ${SKILLS.length} static /skills/<slug>/ pages generated.`,
+    `SEO ready for ${SITE_URL}: sitemap.xml (${SKILLS.length + 1} URLs), JSON-LD @graph, and ${SKILLS.length} static /skills/<slug>/ pages generated.`,
   )
 }
 

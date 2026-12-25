@@ -752,4 +752,51 @@ export const SKILLS: Skill[] = [
     packageMeta: buildPackage('stickman-diorama-story', 'v1.0'),
     updatedAt: '2026-12-20',
   },
+  {
+    id: 'ke-chuyen-ma',
+    slug: 'ke-chuyen-ma',
+    title: 'Kể Chuyện Ma',
+    tagline:
+      'Viết và dựng video kể chuyện ma, kinh dị suy luận tiếng Việt ngang 1920×1080 (16:9, 30fps) kiểu hoạt hình 2D phẳng với luật cấm, giọng đọc trầm, nền rợn, hiệu ứng âm thanh và phụ đề.',
+    description:
+      'Gói skill trọn bộ cho người mới (kèm bộ cài 1-click Windows/macOS) giúp biến 1 câu ý tưởng thành video kể chuyện ma suy luận tiếng Việt định dạng ngang 1920×1080. Thay vì hù dọa, kịch bản giữ người xem bằng câu đố có luật, manh mối và ba cú lật, dựng 60 giây đầu để duyệt giọng và hình trước khi làm cả tập. Kịch bản ví dụ bay-dong-xu trong gói chỉ giữ phần mở đầu (móc câu, tựa và bối cảnh, dừng ở câu "Trả cho người ta biết là có tao.").',
+    category: '2d-cartoon',
+    categoryLabel: '2D & Minh họa',
+    tags: ['16:9', '1920x1080', '30fps', '2D phẳng', 'Kể chuyện ma', 'Kinh dị suy luận', 'Tiếng Việt'],
+    compatibleAgents: ['antigravity', 'claude-code', 'codex'],
+    requirements: [
+      'Cài đặt 1 lần qua CAI-DAT-WINDOWS.bat hoặc cai-dat/mac.sh (tải ~2 GB, trống ≥ 5 GB)',
+      'Python 3.12, Node.js 22+, FFmpeg, VieNeu-TTS v3 Turbo và faster-whisper',
+      'Cần ứng dụng cài trên máy tính (không dựng video được trên bản chat web)',
+    ],
+    costLabel: 'Miễn phí 100% Local (OFL / Apache 2.0 / MIT)',
+    license: 'SIL OFL 1.1 / GSAP Standard / Apache 2.0 / MIT',
+    highlights: [
+      'Đóng gói 56 tệp dành cho người mới (cài sẵn cho Antigravity, Claude Code và Codex), kèm HUONG-DAN.txt, bộ cài tự động Windows/macOS và video thử 17 giây.',
+      'Tích hợp quy trình 7 bước: lên ý tưởng, viết kịch bản kèm bảng manh mối, tạo giọng trầm (VieNeu-TTS hoặc giọng tự thu), soát phát âm bằng Whisper, trộn nền rợn/hiệu ứng, vẽ cảnh 2D phẳng và xuất MP4 1920×1080.',
+      'Kịch bản ví dụ Bảy đồng xu đi kèm đã rút gọn chỉ còn móc câu, tựa và bối cảnh (dừng ở câu "Trả cho người ta biết là có tao."), để tham khảo cấu trúc mà không lộ phần sau.',
+    ],
+    workflowSteps: [
+      'Giải nén vào đường dẫn ngắn (ví dụ D:\\ke-chuyen-ma) và chạy CAI-DAT-WINDOWS.bat hoặc cai-dat/mac.sh một lần duy nhất.',
+      'Mở thư mục vừa giải nén bằng Antigravity, Claude Code hoặc Codex.',
+      'Gửi 1 câu ý tưởng để agent viết kịch bản đầy đủ kèm bảng manh mối và tự soát logic.',
+      'Tạo giọng đọc, kiểm tra bằng faster-whisper, khóa mốc âm thanh rồi dựng 60 giây đầu kèm bảng ảnh soi khung hình.',
+      'Duyệt 60 giây đầu xong thì xuất MP4 ngang 1920×1080 hoặc dựng tiếp cả tập.',
+    ],
+    videos: [
+      {
+        id: 'bay-dong-xu-60s',
+        title: 'Output thực tế (1920×1080 · 30fps · 60s đầu): Bảy đồng xu — Chuyện ma sông nước',
+        url: '/videos/bay-dong-xu-60s.mp4',
+        posterUrl: '/videos/bay-dong-xu-60s.webp',
+        aspectRatio: '16:9',
+        durationSec: 60.1,
+        inputSummary: 'Bản dựng 60 giây đầu (móc câu, tựa, bối cảnh — dừng ở câu "Trả cho người ta biết là có tao.")',
+        promptUsed:
+          'Dùng skill ke-chuyen-ma, làm chuyện ma sông nước về người phụ đò đêm và bảy đồng xu (có luật cấm đếm xu không đếm người), dựng 60 giây đầu ngang 1920×1080.',
+      },
+    ],
+    packageMeta: buildPackage('ke-chuyen-ma', 'v1.0'),
+    updatedAt: '2026-12-25',
+  },
 ]
